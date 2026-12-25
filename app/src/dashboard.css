@@ -1,0 +1,52 @@
+.dash{display:grid;gap:20px;color:#14263b;min-width:0;grid-template-columns:minmax(0,1fr);font-variant-numeric:tabular-nums}
+.dash :is(h1,h2,p){margin:0}
+.dash h1{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.04em}
+.dash h2{font-size:16px;letter-spacing:-.02em}
+.dash button,.dash select{margin:0;width:auto;min-height:0;box-shadow:none;letter-spacing:normal}
+.dash button{background:white;border:0;color:inherit;font-size:14px;text-align:left}
+.dash button:hover:enabled{background:#f1faf7;color:#075e53}
+.d-head,.d-head>span,.dash .metric,.d-shortcuts button,.d-detail{display:flex;align-items:center;gap:10px}
+.d-head{justify-content:space-between;flex-wrap:wrap}
+.d-head>span,.dash .d-total{font-size:13px;color:#52647a}
+.metrics,.d-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.d-grid{grid-template-columns:minmax(0,1.85fr) minmax(255px,1fr)}
+.dash .d-box,.dash .metric{border:1px solid #dfe6ed;border-radius:15px;background:white;box-shadow:0 2px 4px #12304a04;padding:20px;min-width:0}
+.dash .metric{justify-content:flex-start;gap:14px;padding:18px 15px;font-size:13px;font-weight:500;color:#52647a;line-height:1.35}
+.dash .metric[aria-pressed=true]{border-color:#14907b;box-shadow:inset 0 0 0 1px #14907b}
+.tone0{--ink:#047960;--tint:#dcf6ef}
+.tone1{--ink:#235fc5;--tint:#eaf1ff}
+.tone2{--ink:#057653;--tint:#def7ed}
+.tone3{--ink:#924505;--tint:#fff0d7}
+.metric>span{background:var(--tint);color:var(--ink);display:grid;place-items:center;min-width:41px;height:41px;border-radius:12px}
+.metric strong,.d-total strong{font-size:27px;letter-spacing:-.03em;color:#13263a}
+.metric strong{display:block;margin-top:3px}
+.dash .d-head select{padding:6px 8px;font-size:12px;border:1px solid #dae3ec;background:white;color:#354961;border-radius:8px;min-width:0}
+.dash .d-total{margin:6px 0 20px}
+.d-total strong{margin-right:6px}
+.d-chart{display:flex;height:112px;margin-bottom:22px;background:repeating-linear-gradient(to top,#e6edf3 0 1px,transparent 1px 25%)}
+.d-chart>div{flex:1;position:relative;display:flex;align-items:end;justify-content:center;font-size:12px}
+.d-chart span{display:block;width:52%;max-width:42px;background:#7bcbb9;position:relative;border-radius:6px 6px 0 0}
+.d-chart>div:last-child span{background:#087c67}
+.d-chart b,.d-chart em{position:absolute;text-align:center;left:50%;transform:translateX(-50%);white-space:nowrap}
+.d-chart b{top:-21px;font-weight:600}
+.d-chart em{bottom:-23px;font-style:normal;color:#55677c}
+.d-shortcuts{display:flex;flex-direction:column}
+.d-shortcuts h2{margin-bottom:10px}
+.dash .d-shortcuts button{flex:1;padding:16px 0;border-bottom:1px solid #edf1f5;border-radius:0;font-weight:550;justify-content:flex-start}
+.d-shortcuts svg{color:#07826d;flex-shrink:0}
+.d-shortcuts svg:last-child{margin-left:auto;color:#788a9e}
+.dash .d-shortcuts button:last-child{border:0}
+.dash .d-list{padding:0;overflow:hidden}
+.d-list .d-head{padding:18px 20px}
+.d-list .d-head button{color:#067363;padding:4px}
+.d-row,.dash button.d-row{display:grid;grid-template-columns:.65fr 1.65fr 1.4fr .7fr 1.3fr 16px;gap:10px;align-items:center;padding:14px 20px;width:100%;border-radius:0;font-weight:400;font-size:13px}
+.d-row strong{font-weight:600}
+.d-row b{color:#0b7765}
+.d-row.d-labels{background:#f6f8fb;font-weight:600;color:#53667c;font-size:12px;padding-block:10px}
+.d-item{border-top:1px solid #e9eef3}
+.d-chip{font-size:12px;font-weight:600;width:fit-content;border-radius:20px;background:var(--tint);color:var(--ink);padding:5px 10px}
+.d-detail{background:#f6faf9;padding:14px 20px;flex-wrap:wrap;font-size:13px}
+.d-detail progress{accent-color:#087c67;max-width:100%}
+@media(max-width:1150px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.d-grid{grid-template-columns:minmax(0,1fr)}.d-row.d-labels{display:none}.dash button.d-row{grid-template-columns:1fr auto}.d-row svg{display:none}.d-row strong{grid-row:1;grid-column:1}.d-row b{grid-column:2;grid-row:1;text-align:right}.d-chip{grid-column:1/-1}}
+@media(max-width:540px){.dash{gap:14px}.dash .metric{display:grid;padding:12px;gap:6px;font-size:12px}.metric>span{min-width:32px;width:32px;height:32px}.metrics{gap:8px}.d-chart em{font-size:9px}.dash .d-box:not(.d-list){padding:14px}.d-head>span{font-size:12px}}

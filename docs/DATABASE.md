@@ -1,0 +1,41 @@
+# Veritabanı taslağı
+
+## Veri modeli taslağı
+
+İsimler öneridir. Bu envanter uygulanmış şema değildir. İlgili tabloyu kendi kullanım senaryosu geldiğinde ekle. İlk günde tamamını oluşturma.
+
+| Grup | Olası tablolar | Kritik ilişki |
+|---|---|---|
+| Firma | organizations, branches, warehouses | Firma → şube → depo |
+| Erişim | memberships, roles, member_roles, branch_access | Kullanıcı → işletmedeki üyelik → rol ve şube |
+| Ticari kartlar | customers, suppliers, supplier_items | Malzeme başına çoklu tedarikçi |
+| Katalog | products, variants, units, kit_components | Stok varyant seviyesinde |
+| Ürün yapısı | bom_versions, bom_lines, route_versions, operations | Sürüm → bileşen ve üretim adımları |
+| Satış | orders, order_lines, order_revisions | Kalemde varyant, fiyat, miktar, tarih |
+| Depo | stock_movements, stock_reservations, transfers | Her hareket kaynak belgeye bağlı |
+| Satın alma | purchase_orders, purchase_lines, receipts, receipt_lines | Bir alım birçok kabul |
+| Üretim | production_orders, work_orders, work_events, material_issues | Her olay ilgili iş ve kişiyle bağlı |
+| Kalite | defects, rework_events | Hatalı miktarın son durumu |
+| Lojistik | packages, shipments, shipment_lines, delivery_events | Her seferde kalem ve teslim ayrı |
+| Maliyet | cost_snapshots, labor_rates | Geçmiş fiyat ve oranlar değişmez |
+| İzleme | audit_events, attachments, notifications, import_batches | Kayıt ve işletmeye göre erişim |
+
+Her iş tablosunun firma aidiyeti doğrulanır. Yalnız tek bir kimlik alanına güvenme. Başka firmaya ait depo, varyant veya müşteri ile ilişki kurulmasını veritabanı seviyesinde engelle. İşletme içi kodlar ilgili kapsamda benzersiz olsun. Saatleri tutarlı sakla, teslim gününü işletmenin yerel tarihinde göster. Parada ve kesirli ölçülerde hassas ondalık türler kullan.
+
+## Şema değişikliği kontrolü
+
+1. Etkilenen [iş kuralını](BUSINESS_RULES.md) ve test kimliğini seç.
+2. Firma kapsamı, birim, miktar, benzersizlik ve belge ilişkilerini tanımla.
+3. Yeni migration ile şemayı ve [yetki kurallarını](SECURITY.md) birlikte uygula.
+4. Boş yerel ortamda sıfırdan kurulum ile örnek verili ortamda yükseltmeyi ayrı dene.
+5. Geri dönüşü ve çalışan testleri [ilerleme kaydına](PROGRESS.md) yaz.
+
+[Belge dizini](../README.md)
+
+## Sprint 02 — Uygulanan şema
+Depora-Dev üzerinde 20261224162752_tenant_access.sql uygulandı. organizations, branches, warehouses, memberships tabloları UUID kullanır. Şube ile depo aynı firma içinde bileşik yabancı anahtarla bağlanır. Üyelik anahtarı firma ve kullanıcı çiftidir. active varsayılan false, roles dizisi owner ve worker destekler. Yetkili ilk kurulum için supabase/demo_owner.sql kullanılır. Yeni müşteri verisi girilmeden önce örnek verili yükseltme ve geri yükleme ayrıca sınanmalıdır.
+Sprint 04 yerel şema: public.parties tablosunda firma, tür ve Türkçe küçük harfe çevrilmiş kod birleşimi benzersizdir. Müşteri ve tedarikçi aynı kodu kullanabilir. Pasif kart kodu korunur. Adet yalnız CSV doğrulamasında kullanılır. Uzak kurulum durumu için PROGRESS kaydına bakın.
+
+Sprint 05 yerel katalogda products, variants ve kit_components kullanılır. Birim ürün üzerinde adet, panel, paket, kg, m veya m2 olarak tutulur. Firma içinde ürün kodu ve varyant kodu ayrı ayrı benzersizdir. create_catalog_product ürün, varyant ve parçaları tek işlemde kaydeder. Takım başka bir takımı içeremez.
+
+Sprint 05 ürün detayları products üzerinde category, purchase_price ve sale_price (TL, 14 basamak, 2 ondalık), min_stock (14 basamak, 3 ondalık), photo (en fazla 100000 karakter JPEG veri adresi), active alanlarıdır. Fotoğraf tarayıcıda küçültülür. Pasif ürün eski takımlarda kalır ve yeni takıma eklenemez.

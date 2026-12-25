@@ -1,0 +1,48 @@
+fieldset.parties {min-inline-size:0;padding:0;margin:0;border:0;container-type:inline-size}
+.parties .tabs {border-bottom:1px solid var(--line);gap:0}
+.parties .tabs button {background:transparent;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;min-height:44px}
+.parties .tabs button[aria-pressed=true] {color:var(--accent);border-color:currentColor}
+.parties .tabs button:hover:enabled {background:#edf8f4;color:#00634c}
+.parties .party-editor {margin:18px 0;padding:16px;background:#f5f8fb;border:1px solid var(--line);border-radius:12px}
+.parties .party-editor h3,.parties .import-box h3 {margin:0}
+.party-fields {display:grid;grid-template-columns:1fr 2fr 1.35fr 1.5fr;gap:12px}
+.parties .party-fields label {min-width:0;margin-top:10px}
+.parties :is(input,textarea) {border-color:#bfcbd8;min-height:42px}
+.parties input[readonly] {background:#e7edf3;color:#495a70}
+.parties .party-search {position:relative;max-width:400px}
+.party-search svg {position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.parties .party-search input {padding-left:38px}
+.parties .data-table :is(td,th) {text-align:left;vertical-align:middle;padding:11px 8px;border-color:var(--line)}
+.parties .data-table th {background:#f5f8fb;color:#465974;font-size:13px}
+.parties .party-list td:first-child {color:var(--muted);font-variant-numeric:tabular-nums}
+.party-list td:nth-child(2) div {color:var(--muted);font-size:13px}
+.parties .party-list :is(th,td):last-child {text-align:right}
+.parties .party-list tbody tr:hover {background:#fafcfd}
+.party-tools,.party-tools button,.parties .import-box h3 {display:flex;align-items:center;gap:7px}
+.party-tools {justify-content:flex-end;flex-wrap:wrap}
+.parties .party-tools button {margin:0;min-height:36px;font-size:13px;justify-content:center;padding:6px 10px;white-space:nowrap}
+.parties .import-box {border-color:var(--line);padding-top:20px}
+.parties .import-box svg {color:var(--accent)}
+.parties input::file-selector-button {background:#edf3f8;color:var(--ink);padding:7px 10px;border:0;border-radius:6px;cursor:pointer;margin-right:10px}
+.parties .preview-result {max-height:420px;overflow:auto;padding:4px}
+.parties .csv-grid th {position:sticky;top:0}
+.parties p[role=alert],.parties p[role=status] {padding:10px 12px;border-radius:8px;background:#e6f6f0;color:#00644d}
+.parties p[role=alert] {background:#fff0ec;color:#953319}
+@container (max-width:760px) {
+  .party-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .parties .party-list,.parties .party-list tbody {display:block}
+  .party-list thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .parties .party-list tr {display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;border:1px solid var(--line);padding:12px;margin:10px 0;border-radius:10px}
+  .parties .party-list td {padding:0;border:0;font-size:14px}
+  .party-list td:nth-child(4) {grid-area:1/2;text-align:right}
+  .party-list td:nth-child(2),.party-list td:nth-child(3),.party-list td:last-child {grid-column:1/-1}
+  .parties .party-tools button {flex:1;min-height:44px}
+}
+@container (max-width:460px) {
+  .party-fields {display:block}
+  .parties .tabs button {padding:8px 4px;flex:1;font-size:13px}
+  .parties .actions button {width:100%}
+  .parties .csv-grid :is(td,th) {padding:8px 3px;font-size:12px}
+  .parties .csv-grid .badge {padding:2px 4px;font-size:11px}
+  .parties .party-editor {padding:12px}
+}

@@ -1,0 +1,20 @@
+main:not(:has(>.bar)){width:min(100% - 36px,1000px);margin:clamp(14px,5vh,60px) auto}
+.layout{display:grid;grid-template-columns:1fr 1fr;margin-top:22px;background:white;border:1px solid #dce5eb;border-radius:22px;overflow:hidden;box-shadow:0 20px 55px #193b460d}
+.layout>section{padding:clamp(22px,4vw,56px);min-width:0;display:flex;flex-direction:column;justify-content:center}
+.layout :is(h1,h2){font-size:30px;letter-spacing:-1px;margin:0 0 6px}
+.layout p{color:#546579;line-height:1.6}
+.layout button,main>form button{width:100%;min-height:46px}
+.layout button.secondary{border:none;margin-top:6px}
+.layout input:not([type=checkbox]){min-height:46px}
+.layout [role=alert]{color:#aa3428;margin-top:10px}
+.layout .remember{display:flex;min-height:40px;gap:9px}
+.layout .remember input{height:18px;width:18px}
+.layout #remember-note{font-size:12px}
+.layout .preview{background:linear-gradient(145deg,#0b353e,#086655);color:white}
+.preview small{font-size:11px;letter-spacing:.16em;font-weight:700;color:#8bf1cb;margin-bottom:14px}
+.preview p{color:#d0eee7;max-width:38ch}
+.preview .workshop{width:100%;margin:16px auto}
+.layout .preview button{background:#bcf5de;color:#044d42}
+.layout .preview button:hover:enabled{background:white;color:#044d42}
+.parties .demo-warning{color:#874808;font-size:13px;margin-top:12px}
+@media(max-width:740px){.layout{grid-template-columns:1fr;margin-top:10px}.preview .workshop{display:none}.layout h2,.layout h1{font-size:24px}}

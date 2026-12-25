@@ -1,0 +1,12 @@
+/Depora.html
+/Depora-v2.html
+/DEPORA_CODEX.md
+/Depora-Adim-Adim.pdf
+/Depora-Docs.zip
+/Depora-Gelistirme-Rehberi.pdf
+/Depora-Sprint01.patch
+.env
+.env.*
+!.env.example
+*.pem
+*.key
