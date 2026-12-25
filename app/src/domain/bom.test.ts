@@ -1,3 +1,5 @@
+import { createCatalogStore } from '../catalogStore.ts'
+import { createProductionStore, preview } from '../productionStore.ts'
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { calculateNetRequirements, freezeBomVersion, hasBomCycle, type BomVersion } from './bom.ts'
@@ -84,4 +86,38 @@ it('UR-01: consumes ready stock only once across repeated BOM lines', () => {
   }
   const needs = calculateNetRequirements(1, table, new Map([['top', top]]), new Map([['top', 2]]))
   assert.equal(needs.get('panel'), 2)
+})
+
+it('shares ready stock across branches at different depths', () => {
+  const node = (id: string, children: string[]): BomVersion => ({
+    id, productId:id, version:1, lines:children.map(componentId => ({
+      componentId, quantityPerUnit:1, isSemiFinished:componentId !== 'raw',
+    })),
+  })
+  const stock = new Map([['b', 3]])
+  const tree = new Map([['a',node('a',['b'])],['b',node('b',['raw'])]])
+  assert.equal(calculateNetRequirements(5, node('root',['a','b']), tree, stock).get('raw'), 7)
+  assert.equal(stock.get('b'), 3)
+  tree.set('b', node('b',['a']))
+  assert.throws(() => calculateNetRequirements(5, node('root',['a']), tree, stock), /döngü/)
+})
+
+it('pins child revisions, keeps routes independent, and refuses cycles', async () => {
+  const store = createProductionStore(null, 'demo', createCatalogStore(null, 'demo'))
+  const {catalog, versions} = await store.list()
+  const id = (sku:string) => catalog.variants.find(v => v.sku === sku)!.id
+  const root = versions.find(v => v.variantId === id('ATL-CEV') && v.kind === 'bom')!
+  const ready = new Map([[id('TBL'),4]])
+  const cut = versions.find(v => v.variantId === id('TBL'))!.payload.cuts![0]
+  await assert.rejects(store.save(id('TBL'),'bom',{lines:[{componentId:id('TBL'),quantityPerUnit:1}],cuts:[]}))
+  await store.save(id('TBL'),'bom',{lines:[{componentId:id('MDF'),quantityPerUnit:2}],cuts:[{...cut,width:900}]})
+  await store.save(root.variantId,'route',{steps:['Montaj']})
+  await store.save(root.variantId,'bom',root.payload)
+  const all = (await store.list()).versions
+  const newer = all.find(v => v.kind === 'bom' && v.variantId === root.variantId && v.version === 2)!
+  assert.equal(preview(all,root,10,ready).get(id('MDF')),6)
+  assert.equal(preview(all,newer,10,ready).get(id('MDF')),12)
+  assert.equal(preview(all,newer,10,ready).get(id('VD')),160)
+  assert.equal(all.filter(v => v.kind === 'route').length,2)
+  assert.equal(all[0].payload.cuts![0].width,800)
 })

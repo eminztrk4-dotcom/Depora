@@ -39,3 +39,5 @@ Sprint 04 yerel şema: public.parties tablosunda firma, tür ve Türkçe küçü
 Sprint 05 yerel katalogda products, variants ve kit_components kullanılır. Birim ürün üzerinde adet, panel, paket, kg, m veya m2 olarak tutulur. Firma içinde ürün kodu ve varyant kodu ayrı ayrı benzersizdir. create_catalog_product ürün, varyant ve parçaları tek işlemde kaydeder. Takım başka bir takımı içeremez.
 
 Sprint 05 ürün detayları products üzerinde category, purchase_price ve sale_price (TL, 14 basamak, 2 ondalık), min_stock (14 basamak, 3 ondalık), photo (en fazla 100000 karakter JPEG veri adresi), active alanlarıdır. Fotoğraf tarayıcıda küçültülür. Pasif ürün eski takımlarda kalır ve yeni takıma eklenemez.
+
+Sprint 06 production_versions firma ve varyant bazında reçete (bom) ve rota (route) sürümlerini bağımsız saklar. Kesimler reçeteye bağlıdır. Her alt reçete kayıtta childVersionId ile sabitlenir. Alt reçetesi olmayan parça ihtiyacı kendi birimiyle gösterilir.

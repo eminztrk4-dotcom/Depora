@@ -1,0 +1,33 @@
+.production {container-type:inline-size}
+.production .prod-head,.production .prod-row,.production .prod-tabs {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.production .prod-tabs {justify-content:flex-start;border-bottom:1px solid var(--line);padding:16px 0}
+.production button {display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:12px 0 0}
+.production .prod-tabs button,.production .prod-edit button,.production .prod-cut button {margin:0}
+.production .prod-head:not(:first-child) {align-items:end;margin-top:14px}
+.production .prod-head label {min-width:min(200px,100%)}
+.production label {display:block;min-width:0;max-width:100%;font-weight:600;margin:12px 0 0}
+.production input,.production select {display:block;width:100%;min-width:0;min-height:44px;border:1px solid #b9c7d6;border-radius:8px;background:white;color:var(--ink);font-weight:400;margin:5px 0 0;padding:9px 11px;text-overflow:ellipsis}
+.production h3 {margin:22px 0 10px}
+.production .prod-row {border-top:1px solid var(--line);padding:12px 0;color:var(--muted)}
+.production .prod-row b {color:var(--ink)}
+.production .prod-row small {margin-left:8px}
+.prod-grid,.prod-edit {display:grid;gap:10px;align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr))}
+.prod-edit {grid-template-columns:minmax(0,1fr) 155px auto}
+.prod-edit:not(:has(select)) {grid-template-columns:minmax(0,1fr) auto}
+.prod-box,.prod-cut {min-inline-size:0;border:1px solid var(--line);border-radius:12px;padding:18px;background:#f5f8fb;margin:18px 0 0}
+.prod-cut {background:white}
+.prod-box h3:first-child {margin-top:0}
+.prod-box .prod-grid {margin-bottom:14px}
+.prod-route {padding:0;list-style-position:inside}
+.prod-route li {padding:12px;background:#f5f8fb;margin-top:6px;border-radius:8px}
+.prod-route li::marker {font-weight:700;color:var(--accent)}
+.production p[role=alert] {background:#fff0ea;color:#962c19;border-radius:8px;padding:10px}
+.production p[role=status] {color:var(--accent)}
+@container (max-width:560px) {
+  .production .prod-box,.production .prod-cut {padding:12px}
+  .production :is(input,select) {font-size:16px}
+  .prod-edit:has(select) {grid-template-columns:minmax(0,1fr) auto}
+  .prod-edit:has(select) label:first-child {grid-column:1/-1}
+  .production .prod-tabs button {flex:1 1 auto}
+  .production .prod-head label {width:100%}
+}

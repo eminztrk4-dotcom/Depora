@@ -2,6 +2,7 @@ export type BomLine = {
   componentId: string
   quantityPerUnit: number
   isSemiFinished?: boolean
+  childVersionId?: string | null
 }
 
 export type BomVersion = {
@@ -69,25 +70,32 @@ export function calculateNetRequirements(
   const totals = new Map<string, number>()
   const remainingStock = new Map(readySemiStock)
 
-  for (const line of topBom.lines) {
-    const grossNeed = line.quantityPerUnit * orderQuantity
-    const subBom = semiBoms.get(line.componentId)
-    if (line.isSemiFinished && subBom) {
-      const ready = Math.max(0, remainingStock.get(line.componentId) ?? 0)
-      remainingStock.set(line.componentId, Math.max(0, ready - grossNeed))
-      const toProduce = Math.max(0, grossNeed - ready)
-      if (toProduce > 0) {
-        for (const subLine of subBom.lines) {
-          totals.set(
-            subLine.componentId,
-            (totals.get(subLine.componentId) ?? 0) + subLine.quantityPerUnit * toProduce,
-          )
+  const path = new Set<string>()
+  function expand(bom: BomVersion, quantity: number) {
+    if (path.has(bom.id)) throw new Error('Reçetede döngü var.')
+    path.add(bom.id)
+    for (const line of bom.lines) {
+      const id = line.componentId
+      let need = line.quantityPerUnit * quantity
+      if (!Number.isFinite(need) || need <= 0) throw new Error('Geçersiz bileşen miktarı.')
+      if (line.isSemiFinished) {
+        const ready = remainingStock.get(id) ?? 0
+        if (!Number.isFinite(ready) || ready < 0) throw new Error('Hazır miktar geçersiz.')
+        remainingStock.set(id, Math.max(0, ready - need))
+        need = Math.max(0, need - ready)
+        if (!need) continue
+        const child = semiBoms.get(line.childVersionId ?? id)
+        if (line.childVersionId && (!child || child.productId !== id))
+          throw new Error('Sabitlenen alt reçete bulunamadı.')
+        if (child) {
+          expand(child, need)
+          continue
         }
       }
-    } else {
-      totals.set(line.componentId, (totals.get(line.componentId) ?? 0) + grossNeed)
+      totals.set(id, (totals.get(id) ?? 0) + need)
     }
+    path.delete(bom.id)
   }
-
+  expand(topBom, orderQuantity)
   return totals
 }

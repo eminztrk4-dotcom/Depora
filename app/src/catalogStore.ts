@@ -77,6 +77,12 @@ function demoStore(): CatalogStore {
       { sku: 'ATL-MES', label: 'Meşe', attributes: { Renk: 'Meşe' }, components: [] },
     ],
   })
+  for (const [code, name, kind, unit] of [
+    ['TBL', 'Tabla', 'semi', 'adet'], ['MDF', 'MDF panel', 'raw', 'panel'], ['VD', 'Vida', 'raw', 'adet'],
+  ] as const) {
+    catalog = append(catalog, { code, name, kind, unit,
+      variants: [{ sku: code, label: 'Standart', attributes: {}, components: [] }] })
+  }
   return {
     demo: true,
     async list() { return structuredClone(catalog) },

@@ -37,3 +37,5 @@ Sprint 04 parties politikaları sadece ilgili firmanın aktif owner üyesine oku
 Sprint 05 yerel katalogda aktif firma sahibi kendi firmasını okuyabilir. Kayıt için create_catalog_product üyeliği denetler. Kullanıcılar tablolara doğrudan yazamaz. Başka firmadan parça seçilemez.
 
 Sprint 05 create_catalog_item ve update_catalog_item aktif firma sahibine özeldir. Düzenleme ad ve detaylarla sınırlıdır. Kod, tür, birim ve varyant ilişkileri korunur. Veritabanı fotoğrafın biçim ve uzunluğunu denetler, içeriğini çözmez.
+
+Sprint 06 aktif işletme sahibi kendi firma sürümlerini okuyabilir. save_production_version üyelik, aktif varyant ve firma bağlarını denetler. İstemcinin geçmişi doğrudan değiştirme yetkisi yoktur.

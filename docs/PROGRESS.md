@@ -1,5 +1,10 @@
 # Güncel durum ve devir notları
 
+## 25 Aralık 2026 — Sprint 06 reçete ve rota
+- 02 sürüm tablosu ve kayıt işlevi, 03 üretim ekranı, 04 SQL kabul testleri, 00 entegrasyon, çok seviyeli hesap ve Edge testleri. Onayla yalnız Depora-Dev üzerinde 20261225120000_production_versions.sql uygulandı. Uzak sürüm 20261225095520. Otomatik geçişten önce sürüm farklarını uzlaştır.
+- 35 uygulama testi, yerel ve uzak SQL, tür kontrolü, lint ve derleme geçti. Vite lucide-react use client uyarısı sürüyor. Edge demo ilk sürüm seçicisi zaman aşımı düzeltildi, 320/360/768/1366 px geçti. Gerçek API testinde iki sürüm 6 ve 12 birim hesapladı, kesim ve rota yeniden okundu. Anonim erişim 401, firma dışı ve doğrudan yazma 403. Geçici kayıtlar temizlendi ve sıfır kaldığı doğrulandı.
+- Hazır miktarlar elle giriliyor, stok hareketi yok. İş emri referansı metindir. Gerçek eşzamanlılık ve siparişe bağlama sonraki aşamalarda. Sırada Sprint 07 stok, sayım, transfer ve rezervasyon.
+
 ## 25 Aralık 2026 — Sprint 05 ürün düzenleme ve tarayıcı doğrulaması
 - 02 katalog ayrıntıları, 03 arayüz, 04 SQL testleri, 00 fotoğraf dönüştürme, kayıt bağlantısı, tarayıcı ve API testleri. Emin'in onayıyla yalnız Depora-Dev üzerinde 20261225110000_catalog_details.sql uygulandı. Uzak sürüm 20261225093950. Otomatik geçiş öncesi sürüm farklarını uzlaştır.
 - 33 uygulama testi, yerel PostgreSQL, uzak catalog_details.sql, lint, tür denetimi ve derleme geçti. Vite lucide-react use client uyarısı sürüyor. Edge demo 320/360/768/1366 px geçti. Gerçek telefon kullanılmadı. Gerçek API ayrı test edildi. Fiyat, kategori, fotoğraf, minimum stok, pasif parça, yeniden etkinleştirme, takım geçmişi ve firma ayrımı doğrulandı. Test kayıtları temizlendi.
@@ -7,7 +12,7 @@
 
 ## 25 Aralık 2026 — Sprint 05 Depora-Dev doğrulandı
 - Emin'in onayıyla yalnız Depora-Dev üzerinde 20261225100000_catalog.sql kuruldu. Uzak sürüm 20261225093044. Otomatik geçiş öncesi catalog ve parties sürümlerini uzlaştır, tekrar uygulama.
-- supabase/tests/catalog.sql geçti. İlk API bağlantısında geçici DNS hatası oldu. Tekrarda uygulamanın catalogStore koduyla iki varyant ve takım kaydedilip yeniden okundu. Mükerrer varyant, yabancı firma parçası ve kesirli adet reddedildi. Yetkisiz okumada yabancı kayıt dönmedi. Anonim okuma 401, başka firmaya kayıt ve doğrudan yazma 403.
+- supabase/tests/catalog.sql geçti. İlk API bağlantısında geçici DNS hatası oldu. Tekrarda uygulamanın catalogStore koduyla iki varyant ve takım kaydedilip yeniden okundu. Mükerrer varyant, yabancı firma parçası ve kesirli adet reddedildi. Yetkisiz okumada yabancı kayıt dönmedi. Anonim okuma 401, başka firmaya kayıt ve doğrudan yazma 403. Geçici kayıtlar temizlendi ve sıfır kaldığı doğrulandı.
 - Üç tabloda satır güvenliği açık. Test hesabı, üyelik, iki firma ve katalog test kayıtları temizlendi, kalan sayıları sıfır. Bu turda tarayıcı ve fiziksel stok hareketi denenmedi.
 
 ## 25 Aralık 2026 — Sprint 05 yerel ürün kataloğu

@@ -69,3 +69,5 @@ Depora-Dev SQL editöründe supabase/tests/tenant_access.sql dosyasını tek iş
 Sprint 04 için app dizininden npm run test:db çalıştırın. supabase/tests/parties.sql farklı firmalar, aynı kod, izinli ve yasak güncellemeler, pasif üyelik, işçi ve anonim erişimi rollback ile sınar.
 
 Sprint 05 için app içinde node tests/catalog.browser.mjs komutuyla kurulu Edge üzerinde 320, 360, 768, 1366 px demo testi çalışır. Ürün oluşturma, fotoğraf, kategori arama, fiyat, minimum stok, düzenleme, pasif parça, yeniden etkinleştirme ve işçi menüsü kontrol edilir.
+
+Sprint 06 catalog.browser.mjs reçete, rota ve kesim sürümlerini de sınar. 10 masa ve 4 hazır tabla için örnek hesap 6 panel ve 160 vida verir. production_versions.sql döngü, firma, rol, sabit sürüm ve miktar kurallarını sınar.
