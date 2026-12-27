@@ -77,3 +77,5 @@ Sprint 07 stock_events.sql yerel ve uzak tek işlem testidir. ST-01 için ayrıc
 Sprint 08 sales_orders.sql sipariş bağlantısı, tekrar, firma ayrımı ve sıralı tahsisi denetler. planning.test.ts hazır ürün ve çok seviyeli malzeme sınırını, catalog.browser.mjs iki siparişin aynı stoktan ayrılmasını sınar. İki bağımsız oturum testi ayrıca gereklidir.
 
 Sprint 09 purchasing.sql ve purchasing.test.ts 10 birimden 6 kabul, 4 açık, gecikme, tekrar ve fazla kabulü kapsar. Edge testinde bağımsız alım, Depora-Dev üzerinde siparişe bağlı alım sınandı.
+
+Sprint 10 production_batches.sql ve planning.test.ts 20/16 başlangıç, 8/9 sınırı, çift istek, yetki ve stok mutabakatını sınar. Edge testi ikinci adım başlangıcını da kapsar.

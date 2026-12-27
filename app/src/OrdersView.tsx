@@ -93,6 +93,8 @@ function Detail({data,order,line,items}:{data:OrderData,order:Order,line:Order['
     <div className="ord-stats">
       <span>Hazırdan ayrılan <b>{qty.format(line.allocated)}</b></span>
       <span>Üretim ihtiyacı <b>{qty.format(plan?.production ?? line.quantity-line.allocated)}</b></span>
+      {!!line.started && <span>Başlatılan <b>{qty.format(line.started)}</b></span>}
+      {!!line.started && plan && <span>Başlatılacak <b>{qty.format(plan.remaining)}</b></span>}
       {bom && plan && <span>Üretilebilir <b>{qty.format(plan.plannable)}</b></span>}
     </div>
     {line.allocated === line.quantity ? <p>Hazır stoktan karşılandı.</p> : <p>{bom ? 'Reçete sürümü ' + bom.version : 'Reçete yok. Malzeme ihtiyacı hesaplanamıyor.'}

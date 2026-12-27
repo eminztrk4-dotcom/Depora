@@ -1,0 +1,38 @@
+.batches {display:grid;gap:16px;container-type:inline-size;min-width:0;overflow-wrap:anywhere}
+.batches :is(h2,h3,p) {margin:0}
+.batches h3,.batch-bar,.batch-entry,.batches button {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.batch-bar {justify-content:space-between}
+.batches button {margin:0;min-height:44px;justify-content:center}
+.batch-card,.batch-review,.batch-step {display:grid;min-width:0;gap:12px}
+.batch-card {border:1px solid var(--line);padding:18px;border-radius:12px;background:white}
+.batch-card > .batch-bar strong {font-size:17px}
+.batch-step {padding-top:14px;border-top:1px solid var(--line)}
+.batch-step .batch-bar span {color:var(--accent);font-size:13px;font-weight:600}
+.batch-metrics,.batch-actions {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.batch-metrics span {background:#f2f6fa;padding:10px;border-radius:8px;color:#465a72;font-size:13px}
+.batch-metrics b {display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.batch-metrics span:last-child {background:#e4f7ef}
+.batch-metrics span:last-child b {color:#00694f}
+.batch-actions {grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.batch-actions:empty {display:none}
+.batch-entry {align-items:end;min-width:0}
+.batches label {display:block;min-width:0;margin:0;font-weight:600;flex:1 1 125px;max-width:210px}
+.batches input {display:block;width:100%;min-width:0;margin:5px 0 0;min-height:44px;padding:10px;background:white;border:1px solid #aebfd1;border-radius:8px;font-weight:400}
+.batches input[readonly] {background:#f0f5fa}
+.batches p[role],.batch-review,.batches .batch-warning {padding:12px;border-radius:8px}
+.batches p[role=status] {color:#006049;background:#e6f6f0}
+.batches p[role=alert] {color:#9b3018;background:#fff0eb}
+.batch-review,.batches .batch-warning {background:#fff6df;color:#744607}
+.batch-review {margin-top:12px}
+.batch-review p {color:inherit}
+@container (max-width:550px) {
+  .batch-card {padding:12px}
+  .batch-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .batches input {font-size:16px}
+  .batches label {max-width:none}
+  .batch-entry button,.batch-review button {flex:1 1 auto}
+}
+@container (max-width:340px) {
+  .batch-entry label,.batch-review button {flex-basis:100%}
+  .batch-metrics span {font-size:12px;padding:7px}
+}

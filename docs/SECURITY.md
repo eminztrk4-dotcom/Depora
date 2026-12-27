@@ -45,3 +45,5 @@ Sprint 07 aktif firma sahibi stok olaylarını okuyabilir. Yazma yalnız post_st
 Sprint 08 yerel onay ve okuma aktif firma sahibiyle sınırlıdır. Siparişe ayrılan stok elle serbest bırakılamaz. order-line: öneki sistem için ayrılmıştır.
 
 Sprint 09 yalnız aktif firma sahibi. Firma kapsamı kilitlenir. Kabul aşımı, başka firmaya yazma, aynı isteği farklı içerikle kullanma ve çifte tahsis reddedilir.
+
+Sprint 10 start_batch ve report_work aktif firma sahibini doğrular. batch: çıkışları ve order-line: rezervasyonları manuel müdahaleye kapalıdır.

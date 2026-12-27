@@ -1,3 +1,4 @@
+import { createBatchStore } from '../batchStore.ts'
 import { createCatalogStore } from '../catalogStore.ts'
 import { createProductionStore } from '../productionStore.ts'
 import { createStockStore } from '../stockStore.ts'
@@ -55,4 +56,35 @@ it('links a repeated approval once and limits production to available components
 it('does not drop a positive sub-milligram requirement', () => {
   assert.throws(() => materialQuantity(0.1,0.001))
   assert.equal(materialQuantity(0.1,0.2),0.02)
+})
+
+it('starts 16 of 20 once, hands off 8 good pieces, and keeps the remaining four open',async()=>{
+  const catalog = createCatalogStore(null,'demo')
+  const stock = createStockStore(null,'demo',catalog)
+  const production = createProductionStore(null,'demo',catalog)
+  const cards = demoParties([{id:'c',code:'C',kind:'customer',name:'Test'}])
+  const started = new Map<string,number>()
+  const orders = createOrderStore(null,'demo',cards,stock,production,started)
+  const batches = createBatchStore(null,'demo',orders,stock,started)
+  for (const [variantId,quantity] of [['var-mdf',16],['var-vd',500]] as const)
+    await stock.post({variantId,warehouseId:'main',kind:'receipt',quantity,requestId:variantId,reference:'IN'})
+  await orders.approve({requestId:'order',customerId:'c',address:'Test',warehouseId:'main',dueDate:'2030-01-01',
+    lines:[{variantId:'var-atl-cev',quantity:20,unitPrice:2500}]})
+  const [plan] = (await batches.list()).plans
+  assert.equal(plan.plannable,16)
+  await assert.rejects(batches.start(plan.lineId,17,'bad'))
+  const id = await batches.start(plan.lineId,16,'batch')
+  assert.equal(await batches.start(plan.lineId,16,'batch'),id)
+  const {batches:[batch],plans:[after]} = await batches.list()
+  assert.equal(after.remaining,4)
+  assert.equal(after.plannable,0)
+  const [cut,edge] = batch.steps
+  await batches.report(cut.id,'good',8,'g')
+  await assert.rejects(batches.report(edge.id,'start',9,'bad'))
+  await batches.report(edge.id,'start',8,'ok')
+  const data = await orders.list()
+  const order = data.orders[0]
+  const {materials} = planLine(data,order,order.lines[0])
+  assert.equal(materials.find(m=>m.variantId==='var-mdf')?.shortage,4)
+  assert.equal(materials.find(m=>m.variantId==='var-vd')?.allocated,64)
 })

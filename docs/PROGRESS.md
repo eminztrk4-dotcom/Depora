@@ -1,5 +1,10 @@
 # Güncel durum ve devir notları
 
+## 27 Aralık 2026 — Sprint 10 üretim planı ve iş emirleri
+- Sprint 09 uzak Git kaydı 1742c96. Sprint 10 Depora-Dev sürümü 20261227215436 ile eşleşti. İlk adım partiyle başlar, üretime çıkan miktar ve rezervasyon birlikte azalır. Sonraki iş yalnız önceki sağlam adedi alır.
+- Depora-Dev gerçek iki oturum 20 ürün için 16 birimlik iki eşzamanlı başlangıçtan yalnız birini kabul etti. Kalan 4, panel fiziksel 0 ayrılan 0. 8 sağlam sonrası 9 reddedildi, 8 geçti. Tekrar ve firma ayrımı başarılı. Geçici veriler temizlendi.
+- Yerel ve uzak SQL, 41 uygulama testi, Edge dört genişlik, tür, lint, derleme geçti. Vite lucide-react uyarısı sürüyor. Kapsam doğrusal bire bir rota ve işletme sahibi bildirimi. Sırada Sprint 11 atama, işçi bildirimi, süre ve fire. Gerçek atama erişimi için ayrı onay gerekli.
+
 ## 27 Aralık 2026 — Sprint 09 satın alma ve kısmi kabul
 - 02 SQL, 03 satın alma ekranı, 04 bağımsız SQL testleri, 00 stok ve sipariş bağlantısı. Depora-Dev 20261227214652_purchasing.sql ile eşleşti. Yarı mamul üretim açığı alt girdilerle birlikte satın alma açığı sayılmıyor.
 - İki bağımsız kullanıcı aynı 10 birimlik bağlı alıma eşzamanlı 6 istedi. Bir kabul geçti, tekrar tek kaldı. Fiziksel 6, ayrılan 6, serbest 0, üretilebilir 6, beklenen 4. Diğer firma okuyamadı ve kabul yapamadı. Test verileri temizlendi.

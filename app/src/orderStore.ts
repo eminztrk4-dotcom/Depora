@@ -9,7 +9,7 @@ type Item = { variantId:string, quantity:number, unitPrice:number }
 export type OrderInput = {
   requestId:string, customerId:string, warehouseId:string, address:string, dueDate:string, lines:Item[]
 }
-export type OrderLine = Item & { id:string, allocated:number, bomId?:string, routeId?:string }
+export type OrderLine = Item & { id:string, started?:number, allocated:number, bomId?:string, routeId?:string }
 export type Order = Omit<OrderInput,'lines'> & { id:string, createdAt:string, lines:OrderLine[] }
 export type OrderData = Awaited<ReturnType<StockStore['list']>> & {
   customers:Party[], versions:ProductionVersion[], orders:Order[]
@@ -45,11 +45,13 @@ function parts(data:OrderData, id:string, qty:number, consume:(id:string,n:numbe
   expand(id,qty)
 }
 
-export function planLine(data:OrderData,order:Order,line:OrderLine) {
+export function planLine(data:OrderData,order:Order,line:OrderLine, batchQuantity?:number) {
   const production = round(planOrderFulfillment({ordered:line.quantity,readyFinished:line.allocated}).toProduce)
+  const remaining = round(production-(line.started ?? 0))
+  const requiredQty = batchQuantity ?? remaining
   const assigned = new Map<string,number>()
   for (const e of data.events) {
-    if (e.orderLineId !== line.id || e.warehouseId !== order.warehouseId || e.kind !== 'reserve') continue
+    if (e.orderLineId !== line.id || e.warehouseId !== order.warehouseId || !['reserve','release'].includes(e.kind)) continue
     assigned.set(e.variantId,round((assigned.get(e.variantId) ?? 0)+e.reservedDelta))
   }
   const materials = new Map<string,{variantId:string, required:number,allocated:number,shortage:number,make:number}>()
@@ -88,13 +90,13 @@ export function planLine(data:OrderData,order:Order,line:OrderLine) {
     return ok
   }
   let low = 0
-  if (line.bomId && production > 0) {
+  if (line.bomId && requiredQty > 0) {
     const productId = data.catalog.variants.find(v => v.id === line.variantId)?.productId
     const unit = data.catalog.products.find(p => p.id === productId)?.unit
     const scale = ['kg','m','m2'].includes(unit ?? '') ? 1000 : 1
-    let high = Math.round(production*scale)
+    let high = Math.round(requiredQty*scale)
     if (!Number.isSafeInteger(high)) throw new Error('Miktar çok büyük.')
-    check(production,true)
+    check(requiredQty,true)
     while (low < high) {
       const mid = low + Math.ceil((high-low)/2)
       if (check(mid/scale)) low = mid
@@ -102,7 +104,7 @@ export function planLine(data:OrderData,order:Order,line:OrderLine) {
     }
     low /= scale
   }
-  return {production,plannable:low,materials:[...materials.values()]}
+  return {production,remaining,plannable:low,materials:[...materials.values()]}
 }
 
 function approveDemo(data:OrderData,input:OrderInput,events:StockEvent[]):Order {
@@ -144,17 +146,21 @@ function approveDemo(data:OrderData,input:OrderInput,events:StockEvent[]):Order 
 }
 
 export function createOrderStore(client:SupabaseClient|null, organizationId:string, parties:PartyStore,
-  stock:StockStore, production:ProductionStore):OrderStore {
+  stock:StockStore, production:ProductionStore, demoStarted = new Map<string,number>()):OrderStore {
   const demo = new Map<string,{input:string,order:Order}>()
   async function history():Promise<Order[]> {
-    if (!client) return structuredClone([...demo.values()].reverse().map(row => row.order))
+    if (!client) return structuredClone([...demo.values()].reverse().map(({order}) => ({
+      ...order,lines:order.lines.map(line=>({...line,started:demoStarted.get(line.id) ?? 0}))
+    })))
     const rows:Order[] = []
     for (;;) {
       const {data} = await client.from('orders').select(
-        'id,requestId:request_id,customerId:customer_id,warehouseId:warehouse_id,address,dueDate:due_date,createdAt:created_at,lines:order_lines(id,variantId:variant_id,quantity,unitPrice:unit_price,allocated,bomId:bom_id,routeId:route_id)'
+        'id,requestId:request_id,customerId:customer_id,warehouseId:warehouse_id,address,dueDate:due_date,createdAt:created_at,lines:order_lines(id,variantId:variant_id,quantity,unitPrice:unit_price,allocated,bomId:bom_id,routeId:route_id,batches:production_batches(quantity))'
       ).eq('organization_id',organizationId).order('created_at',{ascending:false}).order('id')
         .order('position',{referencedTable:'order_lines'}).range(rows.length,rows.length+499).throwOnError()
-      rows.push(...data)
+      for (const row of data) rows.push({...row,lines:row.lines.map(({batches,...line}) => ({
+        ...line,started:batches.reduce((n,b)=>n+b.quantity,0),
+      }))})
       if (data.length < 500) return rows
     }
   }
