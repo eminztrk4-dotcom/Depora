@@ -3,18 +3,20 @@ import { createRoot } from 'react-dom/client'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { emailRedirect, passwordPreference, getRememberMe, setRememberMe, supabase } from './supabase'
 import { reserve } from './domain/reserve'
+import type { PurchaseStore } from './purchaseStore'
 import type { OrderStore } from './orderStore'
 import { createPartyStore, demoParties } from './partyStore'
 import type { StockStore } from './stockStore'
 import type { ProductionStore } from './productionStore'
 import { createCatalogStore } from './catalogStore'
 import { PartiesView, initialParties } from './PartiesView'
-import { Building2, ChevronDown, ClipboardList, LayoutDashboard, LogOut, Boxes, ShoppingCart, ArrowLeftRight, Workflow, PackageCheck, UserRound, Users, Warehouse } from 'lucide-react'
+import { Building2, ChevronDown, ClipboardList, LayoutDashboard, LogOut, Boxes, Truck, ShoppingCart, ArrowLeftRight, Workflow, PackageCheck, UserRound, Users, Warehouse } from 'lucide-react'
 
 import './style.css'
 import './welcome.css'
 
 const Dashboard = lazy(async () => ({ default: (await import('./Dashboard')).Dashboard }))
+const PurchasesView = lazy(async () => ({ default: (await import('./PurchasesView')).PurchasesView }))
 const OrdersView = lazy(async () => ({ default: (await import('./OrdersView')).OrdersView }))
 const StockView = lazy(async () => ({ default: (await import('./StockView')).StockView }))
 const ProductionView = lazy(async () => ({ default: (await import('./ProductionView')).ProductionView }))
@@ -160,6 +162,7 @@ const icons = {
   'Reçete ve rota': Workflow,
   'Stok hareketleri': ArrowLeftRight,
   'Siparişler': ShoppingCart,
+  'Satın alma': Truck,
   'Rezervasyon örneği': PackageCheck
 }
 
@@ -203,11 +206,22 @@ function Pages({ firm, client, picker }: { firm: Company, client: SupabaseClient
       async approve(input) { return (await load()).approve(input) },
     }
   }, [client, firm.id, production, stock, store])
+  const purchases = useMemo<PurchaseStore | null>(() => {
+    if (!store || !stock || !orders) return null
+    let current: Promise<PurchaseStore> | undefined
+    const load = () => current ??= import('./purchaseStore').then(m => m.createPurchaseStore(client,firm.id,store,stock,orders))
+    return {
+      demo:stock.demo,
+      async list() { return (await load()).list() },
+      async create(input) { return (await load()).create(input) },
+      async receive(...args) { return (await load()).receive(...args) },
+    }
+  }, [client,firm.id,store,stock,orders])
   const demoOwner = !client && firm.owner
   const hasDetail = firm.owner || !client
   const menu: (keyof typeof icons)[] = ['Genel bakış']
   if (hasDetail) menu.push(detail)
-  if (firm.owner) menu.push('Müşteri ve tedarikçi', 'Ürün ve varyantlar', 'Reçete ve rota', 'Stok hareketleri', 'Siparişler')
+  if (firm.owner) menu.push('Müşteri ve tedarikçi', 'Ürün ve varyantlar', 'Reçete ve rota', 'Stok hareketleri', 'Siparişler', 'Satın alma')
   if (demoOwner) menu.push('Rezervasyon örneği')
   return <div className="workspace">
     <aside className="rail">
@@ -232,7 +246,8 @@ function Pages({ firm, client, picker }: { firm: Company, client: SupabaseClient
           'İş emri modülü henüz kullanıma açılmadı. Açıldığında size atanan görevleri burada görebileceksiniz.' :
           'Bu firmada işçi olarak görevlerinizi görebilirsiniz. Şube ve depo listelerine erişiminiz yok.'}</p>
         {hasDetail && <button onClick={() => setPage(detail)}>{firm.owner ? 'Depoları görüntüle' : 'Görevlerime git'} →</button>}
-      </> : page === 'Siparişler' && orders ? <Suspense fallback={<p>Siparişler yükleniyor…</p>}><OrdersView store={orders} /></Suspense>
+      </> : page === 'Satın alma' && purchases ? <Suspense fallback={<p>Alımlar yükleniyor…</p>}><PurchasesView store={purchases} /></Suspense>
+        : page === 'Siparişler' && orders ? <Suspense fallback={<p>Siparişler yükleniyor…</p>}><OrdersView store={orders} /></Suspense>
         : page === 'Stok hareketleri' && stock ? <Suspense fallback={<p>Stok yükleniyor…</p>}><StockView store={stock} /></Suspense>
         : page === 'Reçete ve rota' && production ? <Suspense fallback={<p>Reçeteler yükleniyor…</p>}><ProductionView store={production} /></Suspense>
         : page === 'Ürün ve varyantlar' && catalog ? <Suspense fallback={<p>Katalog yükleniyor…</p>}><CatalogView store={catalog} /></Suspense>

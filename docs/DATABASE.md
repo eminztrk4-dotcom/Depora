@@ -45,3 +45,5 @@ Sprint 06 production_versions firma ve varyant bazında reçete (bom) ve rota (r
 Sprint 07 stock_events değişmez günlüktür. Firma ve istek kimliği benzersizdir. Fiziksel stok kaynağın physical_delta toplamı ve gelen transfer miktarlarının toplamıdır. Ayrılan stok reserved_delta toplamıdır. Transfer tek olayda iki depoyu etkiler. Sayım mutlak miktardan fark üretir. Referans rezervasyonu belgeye bağlar.
 
 Sprint 08 yerel orders müşteri ve depoyu, order_lines varyant, fiyat, hazır miktar ve üretim gerekiyorsa reçete/rota sürümünü tutar. stock_events.order_line_id rezervasyonu sipariş satırına bağlar. approve_sales_order tek işlemde mevcut stok günlüğünü kullanır.
+
+Sprint 09 purchase_orders tek malzeme ve isteğe bağlı satış satırı içerir. purchase_receipts her kabulü stok girişine bağlar. Yoldaki miktar fiziksel değildir. Siparişe bağlı kabul aynı işlemde rezervasyon yapar.

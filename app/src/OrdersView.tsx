@@ -76,7 +76,7 @@ function Workspace({data,store,approved,reload}:{
       <div className="ord-bar"><h3>{customer(current.customerId)}</h3><strong>{total(current.lines)}</strong></div>
       <p>Sipariş no {current.id} · {data.warehouses.find(w => w.id === current.warehouseId)?.name}</p>
       <p>Teslim {date(current.dueDate)} · {current.address}</p>
-      <p>Malzeme açığı onay anına aittir. Yoldaki alımlar henüz hesaba katılmıyor.</p>
+      <p>Açık miktar, bu siparişe ayrılan stoktan sonra kalan ihtiyaçtır. Beklenen teslimatlar Satın alma ekranındadır.</p>
       {current.lines.map(line => <Detail key={line.id} order={current} {...{data,line,items}} />)}
     </article>}
   </>
@@ -95,12 +95,13 @@ function Detail({data,order,line,items}:{data:OrderData,order:Order,line:Order['
       <span>Üretim ihtiyacı <b>{qty.format(plan?.production ?? line.quantity-line.allocated)}</b></span>
       {bom && plan && <span>Üretilebilir <b>{qty.format(plan.plannable)}</b></span>}
     </div>
-    <p>{bom ? 'Reçete sürümü ' + bom.version : 'Reçete yok. Malzeme ihtiyacı hesaplanamıyor.'}
-      {' · '}{route ? 'Rota sürümü ' + route.version : 'Rota yok'}</p>
+    {line.allocated === line.quantity ? <p>Hazır stoktan karşılandı.</p> : <p>{bom ? 'Reçete sürümü ' + bom.version : 'Reçete yok. Malzeme ihtiyacı hesaplanamıyor.'}
+      {' · '}{route ? 'Rota sürümü ' + route.version : 'Rota yok'}</p>}
     {bom && !plan && <p role="alert">Bu satır için malzeme planı hesaplanamadı.</p>}
     {bom && plan?.materials.map(m => <div className="ord-material" key={m.variantId}>
       <strong>{items.get(m.variantId)?.name ?? m.variantId} ({items.get(m.variantId)?.product.unit})</strong>
       <span>İhtiyaç {qty.format(m.required)}</span><span>Ayrılan {qty.format(m.allocated)}</span>
+      {m.make > 0 && <span>Üretilecek {qty.format(m.make)}</span>}
       <b className={m.shortage > 0 ? 'ord-warning' : ''}>Açık {qty.format(m.shortage)}</b>
     </div>)}
   </section>

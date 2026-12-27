@@ -44,6 +44,8 @@ it('links a repeated approval once and limits production to available components
   const plan = planLine(data,order,line)
   assert.equal(plan.production,12)
   assert.equal(plan.plannable,10)
+  assert.equal(plan.materials.find(m => m.variantId === 'var-tbl')?.shortage,0)
+  assert.equal(plan.materials.find(m => m.variantId === 'var-tbl')?.make,8)
   assert.equal(plan.materials.find(m => m.variantId === 'var-mdf')?.shortage,2)
   await assert.rejects(inventory.post({warehouseId,variantId:'var-atl-cev',quantity:1,
     reference:'order-line:'+line.id,kind:'release',requestId:'manual'}))

@@ -1,5 +1,14 @@
 # Güncel durum ve devir notları
 
+## 27 Aralık 2026 — Sprint 09 satın alma ve kısmi kabul
+- 02 SQL, 03 satın alma ekranı, 04 bağımsız SQL testleri, 00 stok ve sipariş bağlantısı. Depora-Dev 20261227214652_purchasing.sql ile eşleşti. Yarı mamul üretim açığı alt girdilerle birlikte satın alma açığı sayılmıyor.
+- İki bağımsız kullanıcı aynı 10 birimlik bağlı alıma eşzamanlı 6 istedi. Bir kabul geçti, tekrar tek kaldı. Fiziksel 6, ayrılan 6, serbest 0, üretilebilir 6, beklenen 4. Diğer firma okuyamadı ve kabul yapamadı. Test verileri temizlendi.
+- 40 uygulama testi, yerel ve uzak SQL, tür, lint, derleme ve Edge 320/360/768/1366 px geçti. Vite lucide-react uyarısı sürdü. Alımlar tek kalem, geçmiş fiyatlar teklif değildir. Pilot görüşmesi açık. Sırada Sprint 10 parti başlangıcı ve iş emirleri, uzak değişiklik için yeni izin gerekir.
+
+## 27 Aralık 2026 — Sprint 09 başlangıcı
+- Sprint 07–08 GitHub main 468a29b ile eşleşti. Yarı mamulün üretilecek kısmı satın alma açığından ayrıldı, planlama testleri ve tür kontrolü geçti. Pilot görüşmesi ve farklı şubelerde yolda transfer ayrı kapsamdır.
+- Sırada alım ve kısmi kabulün stok günlüğüne bağlanması var. Sprint 09 için uzak izin ayrıca gerekli.
+
 ## 27 Aralık 2026 — Sprint 07 ve 08 doğrulaması
 - Önceki altı SQL kaydı satır sonları dışında Depora-Dev ile eşleşti. Beş yerel dosyanın adı uzak sürüme uyarlandı. Eski kayıtlar ve tablolar korunarak sales_orders kuruldu, yerel adı 20261227213817 ile eşlendi. Aşağıdaki eski sürüm farkı uyarıları tarihçedir.
 - ST-01 iki kullanıcı, iki müşteri, iki ayrı onayla 10 mamul için 8+8 talep, 8+2 ayrılan, 0 serbest, 6 açık. Tekrar aynı kimliği döndürdü. Diğer firma okuyamadı ve onaylayamadı. ST-04 gerçek siparişte 20 masa, 8 hazır, 12 üretim, 10 üretilebilir, 2 panel eksik. Edge 1366 ve yenileme sonrası 360 px üç kaydı gösterdi. İlk kontrol satır sonuna takıldı, metin doğrulaması düzeltildi. Test kayıtları temizlendi ve sıfır doğrulandı.

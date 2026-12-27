@@ -16,14 +16,17 @@ export function receivePurchaseLine(
   if (!Number.isFinite(quantity) || quantity <= 0) {
     throw new Error('Kabul miktarı pozitif olmalıdır.')
   }
-  const open = line.ordered - line.received
+  const ticks = (n:number) => Math.round(n*1000)
+  if (![line.ordered,line.received,quantity].every(n => Number.isSafeInteger(ticks(n)) && ticks(n)/1000 === n)
+    || line.received < 0 || line.ordered <= 0) throw new Error('Alım miktarları geçersiz.')
+  const open = (ticks(line.ordered) - ticks(line.received))/1000
   if (quantity > open) {
     throw new Error(`Kabul miktarı kalan açık siparişten (${open}) fazla olamaz.`)
   }
-  const next: PurchaseLine = { ...line, received: line.received + quantity }
+  const next: PurchaseLine = { ...line, received: (ticks(line.received)+ticks(quantity))/1000 }
   return {
     line: next,
-    remaining: next.ordered - next.received,
+    remaining: (ticks(next.ordered)-ticks(next.received))/1000,
     stockDelta: quantity,
   }
 }

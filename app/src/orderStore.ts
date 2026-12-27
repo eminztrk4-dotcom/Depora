@@ -52,7 +52,7 @@ export function planLine(data:OrderData,order:Order,line:OrderLine) {
     if (e.orderLineId !== line.id || e.warehouseId !== order.warehouseId || e.kind !== 'reserve') continue
     assigned.set(e.variantId,round((assigned.get(e.variantId) ?? 0)+e.reservedDelta))
   }
-  const materials = new Map<string,{variantId:string, required:number,allocated:number,shortage:number}>()
+  const materials = new Map<string,{variantId:string, required:number,allocated:number,shortage:number,make:number}>()
   function check(qty:number, report=false) {
     const left = new Map(assigned)
     let ok = true
@@ -73,10 +73,11 @@ export function planLine(data:OrderData,order:Order,line:OrderLine) {
           if (shortage && part.childVersionId) visit(part.childVersionId,shortage)
           else if (shortage) ok = false
           if (report) {
-            const row = materials.get(id) ?? {variantId:id,required:0,allocated:0,shortage:0}
+            const row = materials.get(id) ?? {variantId:id,required:0,allocated:0,shortage:0,make:0}
             row.required = round(row.required+required)
             row.allocated = round(row.allocated+allocated)
-            row.shortage = round(row.shortage+shortage)
+            if (part.childVersionId) row.make = round(row.make+shortage)
+            else row.shortage = round(row.shortage+shortage)
             materials.set(id,row)
           }
         }

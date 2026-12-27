@@ -43,3 +43,5 @@ Sprint 06 aktif işletme sahibi kendi firma sürümlerini okuyabilir. save_produ
 Sprint 07 aktif firma sahibi stok olaylarını okuyabilir. Yazma yalnız post_stock_event üzerinden yapılır. Varyant kilidi iki depoyu kapsar. Negatif serbest stok ve başka referansa ait miktarı bırakma engellenir. Sayımda gerekçe zorunludur. Kullanıcı kimliği oturumdan alınır.
 
 Sprint 08 yerel onay ve okuma aktif firma sahibiyle sınırlıdır. Siparişe ayrılan stok elle serbest bırakılamaz. order-line: öneki sistem için ayrılmıştır.
+
+Sprint 09 yalnız aktif firma sahibi. Firma kapsamı kilitlenir. Kabul aşımı, başka firmaya yazma, aynı isteği farklı içerikle kullanma ve çifte tahsis reddedilir.

@@ -1,0 +1,33 @@
+.purchases {display:grid;gap:16px;min-width:0;container-type:inline-size;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.purchases .buy-head,.purchases button,.purchases h3,.buy-receive {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.buy-head {justify-content:space-between}
+.purchases :is(h2,h3,p) {margin:0}
+.purchases button {margin:0;min-height:44px;justify-content:center}
+.buy-card,.buy-form {display:grid;gap:12px;border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.buy-card {background:white}
+.buy-form {background:#f5f8fb}
+.buy-card > button {justify-self:start}
+.purchases fieldset {margin:0;padding:0;border:0;min-inline-size:0}
+.buy-form fieldset {display:grid;gap:14px;justify-items:start}
+.buy-fields,.buy-stats {display:grid;gap:10px;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(172px,100%),1fr))}
+.buy-stats {grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr))}
+.buy-stats span {background:#f2f6fa;border-radius:8px;padding:10px;color:#495e75;font-size:13px}
+.buy-stats b {display:block;font-size:16px;color:var(--ink)}
+.buy-stats span:last-child,.purchases .buy-price {background:#e5f6f0;color:#00674e}
+.purchases .buy-price,.purchases p[role] {padding:10px 12px;border-radius:8px}
+.purchases p[role=status] {background:#e5f6f0;color:#00674e}
+.purchases p[role=alert] {background:#fff0ea;color:#9b3018}
+.purchases .buy-warn {color:#865009}
+.buy-receive {align-items:end}
+.purchases label {display:block;margin:0;min-width:0;font-weight:600}
+.purchases :is(input,select) {display:block;margin:6px 0 0;padding:10px;border:1px solid #b4c2d2;border-radius:8px;min-height:44px;width:100%;min-width:0;background:white;color:var(--ink);font-weight:400;text-overflow:ellipsis}
+.purchases select:disabled {opacity:1;background:#e7edf3}
+.purchases button:disabled {cursor:not-allowed}
+@container (max-width:560px) {
+  .buy-card,.buy-form {padding:12px}
+  .buy-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .buy-stats span:last-child:nth-child(odd) {grid-column:1/-1}
+  .buy-fields {grid-template-columns:1fr}
+  .purchases :is(input,select) {font-size:16px}
+  .buy-receive label,.purchases button {width:100%}
+}
