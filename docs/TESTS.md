@@ -71,3 +71,7 @@ Sprint 04 için app dizininden npm run test:db çalıştırın. supabase/tests/p
 Sprint 05 için app içinde node tests/catalog.browser.mjs komutuyla kurulu Edge üzerinde 320, 360, 768, 1366 px demo testi çalışır. Ürün oluşturma, fotoğraf, kategori arama, fiyat, minimum stok, düzenleme, pasif parça, yeniden etkinleştirme ve işçi menüsü kontrol edilir.
 
 Sprint 06 catalog.browser.mjs reçete, rota ve kesim sürümlerini de sınar. 10 masa ve 4 hazır tabla için örnek hesap 6 panel ve 160 vida verir. production_versions.sql döngü, firma, rol, sabit sürüm ve miktar kurallarını sınar.
+
+Sprint 07 stock_events.sql yerel ve uzak tek işlem testidir. ST-01 için ayrıca iki farklı kullanıcıyla aynı depoda aynı varyanta paralel 8+8 isteği gönderilir. 10 fiziksel, 10 ayrılan, 0 serbest ve 6 eksik beklenir. catalog.browser.mjs dört ekran genişliğinde stok akışını da sınar.
+
+Sprint 08 sales_orders.sql sipariş bağlantısı, tekrar, firma ayrımı ve sıralı tahsisi denetler. planning.test.ts hazır ürün ve çok seviyeli malzeme sınırını, catalog.browser.mjs iki siparişin aynı stoktan ayrılmasını sınar. İki bağımsız oturum testi ayrıca gereklidir.

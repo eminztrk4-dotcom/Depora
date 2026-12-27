@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Party } from './domain/parties'
 
 export interface PartyStore {
+  demo?: boolean
   list(): Promise<Party[]>
   insert(rows: Party[]): Promise<Party[]>
   update(row: Party): Promise<Party>
@@ -48,5 +49,16 @@ export function createPartyStore(client: SupabaseClient, organizationId: string)
         .select(fields).single().throwOnError()
       return read(data)
     },
+  }
+}
+
+
+export function demoParties(initial: Party[]): PartyStore {
+  let rows = structuredClone(initial)
+  return {
+    demo:true,
+    async list() { return structuredClone(rows) },
+    async insert(items) { rows = [...rows,...items]; return items },
+    async update(item) { rows = rows.map(row => row.id === item.id ? item : row); return item },
   }
 }

@@ -1,3 +1,5 @@
+import { createCatalogStore } from '../catalogStore.ts'
+import { balance, createStockStore, type StockInput } from '../stockStore.ts'
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -113,4 +115,40 @@ describe('ST-03: transfer retries', () => {
       assert.throws(() => transferStock(ledger, request))
     }
   })
+})
+
+it('limits reservations, preserves references and reconciles counts and transfers', async () => {
+  const store = createStockStore(null, 'demo', createCatalogStore(null,'demo'))
+  const {catalog, warehouses:[a,b]} = await store.list()
+  const variantId = catalog.variants.find(v => v.sku === 'MDF')!.id
+  const receipt: StockInput = {requestId:'r',warehouseId:a.id,variantId,kind:'receipt',quantity:10,reference:'IN'}
+  const [one,two] = await Promise.all([store.post(receipt),store.post(receipt)])
+  assert.equal(one.id,two.id)
+  await assert.rejects(store.post({...receipt,quantity:4}))
+  const post = (input:Partial<StockInput>) => store.post({...receipt,requestId:crypto.randomUUID(),...input})
+  const allocations = await Promise.all(['A','B'].map(reference => post({kind:'reserve',quantity:8,reference})))
+  assert.deepEqual(allocations.map(e => e.reservedDelta).sort(),[2,8])
+  await assert.rejects(post({kind:'release',reference:'X',quantity:1}))
+  await assert.rejects(post({kind:'issue',quantity:1}))
+  await assert.rejects(post({kind:'count',quantity:9,reason:'audit'}))
+  await post({kind:'release',reference:'A',quantity:6})
+  await assert.rejects(post({kind:'transfer',quantity:6,destinationId:'missing'}))
+  await post({kind:'transfer',quantity:6,destinationId:b.id})
+  await assert.rejects(post({kind:'count',quantity:5}))
+  await post({kind:'count',quantity:5,reason:'audit'})
+  const {events} = await store.list()
+  assert.equal(events.length,6)
+  assert.deepEqual(balance(events,a.id,variantId),{physical:5,reserved:4,available:1})
+  assert.equal(balance(events,b.id,variantId).physical,6)
+})
+
+it('sums fractional stock without floating-point residue', async () => {
+  const catalog = createCatalogStore(null,'demo')
+  await catalog.create({code:'KG',name:'Tutkal',kind:'raw',unit:'kg',
+    variants:[{sku:'KG',label:'Standart',attributes:{},components:[]}]})
+  const store = createStockStore(null,'demo',catalog)
+  const variantId = (await catalog.list()).variants.find(v => v.sku === 'KG')!.id
+  for (const quantity of [0.1,0.2]) await store.post({requestId:crypto.randomUUID(),kind:'receipt',
+    warehouseId:'main',variantId,quantity,reference:'kg'})
+  assert.equal(balance((await store.list()).events,'main',variantId).available,0.3)
 })

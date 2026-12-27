@@ -39,3 +39,7 @@ Sprint 05 yerel katalogda aktif firma sahibi kendi firmasını okuyabilir. Kayı
 Sprint 05 create_catalog_item ve update_catalog_item aktif firma sahibine özeldir. Düzenleme ad ve detaylarla sınırlıdır. Kod, tür, birim ve varyant ilişkileri korunur. Veritabanı fotoğrafın biçim ve uzunluğunu denetler, içeriğini çözmez.
 
 Sprint 06 aktif işletme sahibi kendi firma sürümlerini okuyabilir. save_production_version üyelik, aktif varyant ve firma bağlarını denetler. İstemcinin geçmişi doğrudan değiştirme yetkisi yoktur.
+
+Sprint 07 aktif firma sahibi stok olaylarını okuyabilir. Yazma yalnız post_stock_event üzerinden yapılır. Varyant kilidi iki depoyu kapsar. Negatif serbest stok ve başka referansa ait miktarı bırakma engellenir. Sayımda gerekçe zorunludur. Kullanıcı kimliği oturumdan alınır.
+
+Sprint 08 yerel onay ve okuma aktif firma sahibiyle sınırlıdır. Siparişe ayrılan stok elle serbest bırakılamaz. order-line: öneki sistem için ayrılmıştır.

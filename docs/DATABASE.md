@@ -41,3 +41,7 @@ Sprint 05 yerel katalogda products, variants ve kit_components kullanılır. Bir
 Sprint 05 ürün detayları products üzerinde category, purchase_price ve sale_price (TL, 14 basamak, 2 ondalık), min_stock (14 basamak, 3 ondalık), photo (en fazla 100000 karakter JPEG veri adresi), active alanlarıdır. Fotoğraf tarayıcıda küçültülür. Pasif ürün eski takımlarda kalır ve yeni takıma eklenemez.
 
 Sprint 06 production_versions firma ve varyant bazında reçete (bom) ve rota (route) sürümlerini bağımsız saklar. Kesimler reçeteye bağlıdır. Her alt reçete kayıtta childVersionId ile sabitlenir. Alt reçetesi olmayan parça ihtiyacı kendi birimiyle gösterilir.
+
+Sprint 07 stock_events değişmez günlüktür. Firma ve istek kimliği benzersizdir. Fiziksel stok kaynağın physical_delta toplamı ve gelen transfer miktarlarının toplamıdır. Ayrılan stok reserved_delta toplamıdır. Transfer tek olayda iki depoyu etkiler. Sayım mutlak miktardan fark üretir. Referans rezervasyonu belgeye bağlar.
+
+Sprint 08 yerel orders müşteri ve depoyu, order_lines varyant, fiyat, hazır miktar ve üretim gerekiyorsa reçete/rota sürümünü tutar. stock_events.order_line_id rezervasyonu sipariş satırına bağlar. approve_sales_order tek işlemde mevcut stok günlüğünü kullanır.

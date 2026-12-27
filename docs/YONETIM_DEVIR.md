@@ -9,13 +9,11 @@ Masaüstü Depora projesi. Tüm çalışmalar yalnız Proje/ içinde. Başlangı
 - 03 — Depora | UI/UX ve Frontend — 01a2a8cf-cb0b-75a0-9be5-391d3b9341dc
 - 01 — Depora | Saha ve Ürün Analizi — 01a2a8cf-ba85-7393-9881-e5e804daebec
 - 05 — Depora | İş Geliştirme ve Satış — 01a2a8cf-d499-7e52-ac07-bda8c9b4f4df
+- 06 — Depora | Prompt Mühendisi — 01a2acfa-06b8-7c32-888f-d3a16a1a4ba7
+  Fikirleri ve uzman görevlerini kısa, kapsamı açık ve kabul ölçütleri doğrulanabilir Türkçe promptlara dönüştürür.
 
 ## Durum
-- Son uygulama kaydı 725d2a5. main yerel, henüz push yapılmadı. Eski iki HTML ve izlenmeyen rehber/arşiv dosyalarını koru. Sprint 01 yamasını tekrar uygulama.
-- Sprint 01–03 React, TypeScript, Vite, Supabase Auth, üyelik ve firma ayrımı, oturum tercihi, mobil arayüz hazır. localhost:3000 için app içinde npm.cmd run dev -- --host localhost --port 3000 --strictPort. Gerçek hesap ve örnek firma ayrıdır. Demo grafik ve siparişleri örnektir.
-- Sprint 04 kart ekranı, CSV, partyStore, yerel PostgreSQL testleri hazır. Son koşuda 29 birim testi, lint, tür kontrolü, test:db ve derleme geçti. Edge dört genişlikte taklit API ile geçti. Gerçek kalıcılık doğrulanmadı.
-- İlk açık konu: Otomatik onay incelemesi uzak şema provasını reddetti. Emin henüz açık onay vermedi. Sohbet devri onay sayılmaz. İzin gelirse yalnız Depora-Dev (afyfztfvuojlmkmhwmym) şemasını kontrol et, yoksa 20261225000100_parties.sql uygula, supabase/tests/parties.sql ve gerçek API ile firma ayrımı ve tekrarlı CSV kontrolü yap. Eski Supabase ve n8n'e dokunma. Gizli anahtarları aktarma.
-- Sonra Sprint 05 ürün ve varyantlar. 05–09 ve 12 yalnız hesap modülleri. Reçete, transfer ve sevkiyat hataları düzeltildi. Gerçek eşzamanlı ST-01, YT-02, saha pilotu ve yayın açık. Yol haritası docs/ROADMAP.md.
+Son doğrulanmış adım ve açık işler için docs/PROGRESS.md başlangıcını kullan. Sprint 08 ve sonrası AGENTS.md sürekli geliştirme kuralına tabidir. Kabul ölçütlerini doğrula, ardından rutin onay beklemeden ROADMAP sırasıyla ilerle. Kritik karar ve yetki sınırları değişmez. Eski Supabase ve n8n korunur. Git durumunu her oturumda kontrol et.
 
 ## Arşiv — aşağıdaki eski durum ve görevler güncel değildir
 # Depora | 00 Yönetim ve Strateji devir notu

@@ -36,7 +36,7 @@ Stok ve sipariş işinde BUSINESS_RULES ile TESTS'i, veri değişikliklerinde DA
 - Kullanıcıdan hatırlatma beklemeden başlangıç okumasını yap, git status -sb ile durumu kontrol et. 00 koordinasyonu yürütür. Uzmanlık sohbetlerinin görevleri docs/YONETIM_DEVIR.md içinde. Oradaki geçmiş görevleri güncel istekle karşılaştır.
 - Proje köküne göre .agents/skills/ altındaki ilgili SKILL.md dosyalarını otomatik listede görünmeseler de görev başında aç ve uygula. React için vercel-react-best-practices, arayüz tasarımında ui-ux-pro-max, shadcn/ui işlemlerinde shadcn, arayüz ve erişilebilirlik denetiminde web-design-guidelines kullan. Eksik araç veya erişimi bildir.
 - Git işlemlerini mevcut depoda yap. origin bağlantısı otomatik yedekleme değildir. Uzak işlemler gerektiğinde bağlantıyı ve hedefi doğrula.
-- Emin'in kalıcı tercihi: 00 her yeni talimatta önce uzman sohbetlerden hangisinin gerekli olduğunu değerlendirir. Fayda sağlayan işleri yetkisi kapsamında ilgili yerel 01–05 sohbetlerine kısa görev, dosya sınırı ve kabul ölçütüyle dağıtır. Küçük işleri gereksiz yere çoğaltmaz. Aynı dosyaya eş zamanlı yazdırmaz. Özet sonuçları alır, entegrasyonu ve doğrulamayı yönetir. Bağlam ve token tüketimini azaltmak için tüm geçmişi tekrar taşımaz. Emin'in bunu hatırlatması gerekmez.
+- Emin'in kalıcı tercihi: 00 her yeni talimatta önce uzman sohbetlerden hangisinin gerekli olduğunu değerlendirir. Fayda sağlayan işleri yetkisi kapsamında ilgili yerel 01–06 sohbetlerine kısa görev, dosya sınırı ve kabul ölçütüyle dağıtır. Küçük işleri gereksiz yere çoğaltmaz. Aynı dosyaya eş zamanlı yazdırmaz. Özet sonuçları alır, entegrasyonu ve doğrulamayı yönetir. Bağlam ve token tüketimini azaltmak için tüm geçmişi tekrar taşımaz. Emin'in bunu hatırlatması gerekmez.
 
 ## Çalışma ve kota tasarrufu kuralları
 
@@ -53,4 +53,6 @@ Stok ve sipariş işinde BUSINESS_RULES ile TESTS'i, veri değişikliklerinde DA
 - Veri bütünlüğü ve güvenlik kontrollerinden taviz verme.
 - Aynı hatayı iki denemede çözemezsen dur ve sebebini bildir.
 - Uzun kod bloklarını sohbet içerisinde tekrar paylaşma.
-- Görev tamamlandığında kendiliğinden başka göreve geçme.
+- Depora’nın sürekli geliştirme görevinde Sprint 08 ve sonrası docs/ROADMAP.md sırasıyla aynı göreve dahildir. Her sprintin kabul ölçütlerini doğruladıktan sonra rutin onay beklemeden sıradakine geç. Bu kural bağımsız talepleri genişletmez. Emin’in güncel durma veya kapsam talimatına uy.
+- Her sprintte güncel durumu ve Git farkını kontrol et, aşamayı ve çıktıyı duyur. Gereken uzmanlara dosya sınırı ve kabul ölçütü ver. Mevcut işleri koru, düzeltilebilir sorunları gider, doğrulanmamış işi tamamlandı sayma. İlgili testleri ve belgeleri güncelle. PROGRESS içinde son doğrulanmış adımı, eksikleri ve sıradaki somut işlemi belirt. Tekrarlı taramadan ve uzun raporlardan kaçın.
+- Yeni erişim, canlıya geçiş, harcama, veri kaybı veya gerçek müşteri sürecini değiştiren belirsizlikte seçenek ve öneriyle Emin’e sor. Yalnız bağlı işi beklet, bağımsız işleri sürdür. Süreklilik ek yetki vermez. Sonraki oturumlarda bu düzeni hatırlatma beklemeden uygula.

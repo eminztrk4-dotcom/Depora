@@ -1,5 +1,26 @@
 # Güncel durum ve devir notları
 
+## 27 Aralık 2026 — Sprint 07 ve 08 doğrulaması
+- Önceki altı SQL kaydı satır sonları dışında Depora-Dev ile eşleşti. Beş yerel dosyanın adı uzak sürüme uyarlandı. Eski kayıtlar ve tablolar korunarak sales_orders kuruldu, yerel adı 20261227213817 ile eşlendi. Aşağıdaki eski sürüm farkı uyarıları tarihçedir.
+- ST-01 iki kullanıcı, iki müşteri, iki ayrı onayla 10 mamul için 8+8 talep, 8+2 ayrılan, 0 serbest, 6 açık. Tekrar aynı kimliği döndürdü. Diğer firma okuyamadı ve onaylayamadı. ST-04 gerçek siparişte 20 masa, 8 hazır, 12 üretim, 10 üretilebilir, 2 panel eksik. Edge 1366 ve yenileme sonrası 360 px üç kaydı gösterdi. İlk kontrol satır sonuna takıldı, metin doğrulaması düzeltildi. Test kayıtları temizlendi ve sıfır doğrulandı.
+- 39 uygulama testi, yerel ve uzak SQL, tür, lint ve derleme geçti. Kuruş altı fiyat ve sıfıra yuvarlanan ihtiyaç denetimi eklendi. Pilot görüşmesi yapılmadı. Yoldaki miktar Sprint 09 kaynağına kadar fiziksel stoktan ayrı, hesapta kullanılmıyor. Sırada önceki engelleri kontrol et ve Sprint 09 kısmi kabulü bağla.
+
+## 25 Aralık 2026 — Sürekli geliştirme ve Sprint 08
+- Sprint 08 ve sonraki sprintler aynı görevdir. Kabul ölçütleri doğrulanınca ROADMAP sırasıyla ilerle. Kritik kararlarda mevcut izin sınırlarını koru. Ayrıntılar AGENTS.md içinde.
+- Son doğrulanmış adım Sprint 08 yerel sipariş ve satır rezervasyonu. Sprint 07 değişiklikleri korunuyor. 02 SQL, 03 sipariş ekranı, 04 SQL testleri, 00 bağlantı, planlama, stil ve tarayıcı doğrulaması.
+- Yerel PostgreSQL sıralı 8+8 talep için 10 ayrılan, 6 açık, tekrar ve firma ayrımı geçti. Eski kilit testi iç işleve yönlendirildi. Edge demo testinde panel yerine adet beklentisi düzeltildi. 320/360/768/1366 px geçti. 38 uygulama testi, tür kontrolü, lint ve derleme başarılı. 20 masada 8 hazır, 12 üretim, 4 hazır tabla ve 6 panel ile 10 üretilebilir, 2 panel eksik. Yoldaki alımlar için gerçek veri kaynağı ve pilot görüşmesi yok.
+- Sırada yalnız Depora-Dev için Sprint 08 onayı, önceki kurulum sürümlerinin karşılaştırılması, sipariş geçişi, iki oturumlu eşzamanlı onay, yenileme ve firma ayrımı var. Sprint 07 ve 08 henüz GitHub’a gönderilmedi.
+
+## 25 Aralık 2026 — Ekip
+- 06 Prompt Mühendisi yerel ekibe eklendi. Aktif geliştirme Sprint 07.
+
+## 25 Aralık 2026 — Sprint 07 stok hareketleri ve eşzamanlı rezervasyon
+- Sprint 06 GitHub main kaydı 92b650f doğrulandı. Sprint 07 için 02 olay günlüğü, 03 stok ekranı, 04 SQL testleri, 00 bağlantı, hesap, Edge ve API testleri. Emin'in onayıyla yalnız Depora-Dev üzerinde 20261225130000_stock_events.sql uygulandı. Uzak sürüm 20261225112615. Otomatik geçişten önce sürüm farklarını uzlaştır.
+- ST-01 yerel SQL sıralı testten ayrı olarak Depora-Dev üzerinde iki farklı kullanıcı, bağımsız oturumlar ve paralel API çağrılarıyla çalıştı. 10 panel için 8+8 talep, beklenen ve gözlenen 8+2 ayrılan, 0 serbest, 6 açık. İki ayrı kullanıcı kaydı SQL ile doğrulandı.
+- ST-02 gerçek API eşzamanlı çift 10 panel girişi tek olay ve aynı kimlik döndürdü. ST-03 geçersiz hedefe 6 panel transfer reddedildi, olay sayısı değişmedi. 6 panel rezervasyon bırakıldıktan sonra başarılı transfer ve hedefte 5 panel sayım sonrası kaynak 4 fiziksel, 4 ayrılan, hedef 5 serbest. Geçici hesap ve test verileri temizlendi, sayılar sıfır.
+- 37 uygulama testi, yerel PostgreSQL, uzak stock_events.sql, tür kontrolü, lint ve derleme geçti. Edge demo 320/360/768/1366 px giriş, kısmi ayırma, bırakma, transfer, sayım, çıkış ve rol kontrolü geçti. Fiziksel telefon kullanılmadı.
+- İlk kapsam aktif firma sahibi ve anlık transfer. Referans elle girilir. Sipariş bağlantısı, yolda transfer, depo sorumlusu yetkilendirmesi ve üretim önizlemesinin otomatik stok bağlantısı henüz yok.
+
 ## 25 Aralık 2026 — Sprint 06 reçete ve rota
 - 02 sürüm tablosu ve kayıt işlevi, 03 üretim ekranı, 04 SQL kabul testleri, 00 entegrasyon, çok seviyeli hesap ve Edge testleri. Onayla yalnız Depora-Dev üzerinde 20261225120000_production_versions.sql uygulandı. Uzak sürüm 20261225095520. Otomatik geçişten önce sürüm farklarını uzlaştır.
 - 35 uygulama testi, yerel ve uzak SQL, tür kontrolü, lint ve derleme geçti. Vite lucide-react use client uyarısı sürüyor. Edge demo ilk sürüm seçicisi zaman aşımı düzeltildi, 320/360/768/1366 px geçti. Gerçek API testinde iki sürüm 6 ve 12 birim hesapladı, kesim ve rota yeniden okundu. Anonim erişim 401, firma dışı ve doğrudan yazma 403. Geçici kayıtlar temizlendi ve sıfır kaldığı doğrulandı.

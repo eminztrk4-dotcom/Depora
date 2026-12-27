@@ -3,16 +3,20 @@ import { createRoot } from 'react-dom/client'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { emailRedirect, passwordPreference, getRememberMe, setRememberMe, supabase } from './supabase'
 import { reserve } from './domain/reserve'
-import { createPartyStore } from './partyStore'
+import type { OrderStore } from './orderStore'
+import { createPartyStore, demoParties } from './partyStore'
+import type { StockStore } from './stockStore'
 import type { ProductionStore } from './productionStore'
 import { createCatalogStore } from './catalogStore'
-import { PartiesView } from './PartiesView'
-import { Building2, ChevronDown, ClipboardList, LayoutDashboard, LogOut, Boxes, Workflow, PackageCheck, UserRound, Users, Warehouse } from 'lucide-react'
+import { PartiesView, initialParties } from './PartiesView'
+import { Building2, ChevronDown, ClipboardList, LayoutDashboard, LogOut, Boxes, ShoppingCart, ArrowLeftRight, Workflow, PackageCheck, UserRound, Users, Warehouse } from 'lucide-react'
 
 import './style.css'
 import './welcome.css'
 
 const Dashboard = lazy(async () => ({ default: (await import('./Dashboard')).Dashboard }))
+const OrdersView = lazy(async () => ({ default: (await import('./OrdersView')).OrdersView }))
+const StockView = lazy(async () => ({ default: (await import('./StockView')).StockView }))
 const ProductionView = lazy(async () => ({ default: (await import('./ProductionView')).ProductionView }))
 const CatalogView = lazy(async () => ({ default: (await import('./CatalogView')).CatalogView }))
 
@@ -154,13 +158,15 @@ const icons = {
   'Müşteri ve tedarikçi': Users,
   'Ürün ve varyantlar': Boxes,
   'Reçete ve rota': Workflow,
+  'Stok hareketleri': ArrowLeftRight,
+  'Siparişler': ShoppingCart,
   'Rezervasyon örneği': PackageCheck
 }
 
 function Pages({ firm, client, picker }: { firm: Company, client: SupabaseClient | null, picker: ReactNode }) {
   const [page, setPage] = useState('Genel bakış')
   const detail = firm.owner ? 'Şubeler ve depolar' : 'Görevlerim'
-  const store = useMemo(() => client && firm.owner ? createPartyStore(client, firm.id) : undefined, [client, firm.id, firm.owner])
+  const store = useMemo(() => firm.owner ? (client ? createPartyStore(client, firm.id) : demoParties(initialParties)) : undefined, [client, firm.id, firm.owner])
   const catalog = useMemo(() => firm.owner ? createCatalogStore(client, firm.id) : null, [client, firm.id, firm.owner])
   const production = useMemo<ProductionStore | null>(() => {
     if (!catalog) return null
@@ -172,11 +178,36 @@ function Pages({ firm, client, picker }: { firm: Company, client: SupabaseClient
       async save(...args) { return (await load()).save(...args) },
     }
   }, [client, firm.id, catalog])
+  const stock = useMemo<StockStore | null>(() => {
+    if (!catalog) return null
+    let store: Promise<StockStore> | undefined
+    const load = () => store ??= import('./stockStore').then(m => m.createStockStore(client, firm.id, catalog))
+    return {
+      demo: catalog.demo,
+      async list() { return (await load()).list() },
+      async post(input) { return (await load()).post(input) },
+      async demoTransaction(run) {
+        const current = await load()
+        if (!current.demoTransaction) throw new Error('Demo kapalı.')
+        return current.demoTransaction(run)
+      },
+    }
+  }, [client, firm.id, catalog])
+  const orders = useMemo<OrderStore | null>(() => {
+    if (!store || !stock || !production) return null
+    let orders: Promise<OrderStore> | undefined
+    const load = () => orders ??= import('./orderStore').then(m => m.createOrderStore(client, firm.id, store, stock, production))
+    return {
+      demo: stock.demo,
+      async list() { return (await load()).list() },
+      async approve(input) { return (await load()).approve(input) },
+    }
+  }, [client, firm.id, production, stock, store])
   const demoOwner = !client && firm.owner
   const hasDetail = firm.owner || !client
   const menu: (keyof typeof icons)[] = ['Genel bakış']
   if (hasDetail) menu.push(detail)
-  if (firm.owner) menu.push('Müşteri ve tedarikçi', 'Ürün ve varyantlar', 'Reçete ve rota')
+  if (firm.owner) menu.push('Müşteri ve tedarikçi', 'Ürün ve varyantlar', 'Reçete ve rota', 'Stok hareketleri', 'Siparişler')
   if (demoOwner) menu.push('Rezervasyon örneği')
   return <div className="workspace">
     <aside className="rail">
@@ -201,7 +232,9 @@ function Pages({ firm, client, picker }: { firm: Company, client: SupabaseClient
           'İş emri modülü henüz kullanıma açılmadı. Açıldığında size atanan görevleri burada görebileceksiniz.' :
           'Bu firmada işçi olarak görevlerinizi görebilirsiniz. Şube ve depo listelerine erişiminiz yok.'}</p>
         {hasDetail && <button onClick={() => setPage(detail)}>{firm.owner ? 'Depoları görüntüle' : 'Görevlerime git'} →</button>}
-      </> : page === 'Reçete ve rota' && production ? <Suspense fallback={<p>Reçeteler yükleniyor…</p>}><ProductionView store={production} /></Suspense>
+      </> : page === 'Siparişler' && orders ? <Suspense fallback={<p>Siparişler yükleniyor…</p>}><OrdersView store={orders} /></Suspense>
+        : page === 'Stok hareketleri' && stock ? <Suspense fallback={<p>Stok yükleniyor…</p>}><StockView store={stock} /></Suspense>
+        : page === 'Reçete ve rota' && production ? <Suspense fallback={<p>Reçeteler yükleniyor…</p>}><ProductionView store={production} /></Suspense>
         : page === 'Ürün ve varyantlar' && catalog ? <Suspense fallback={<p>Katalog yükleniyor…</p>}><CatalogView store={catalog} /></Suspense>
         : page === 'Müşteri ve tedarikçi' && firm.owner ? <PartiesView store={store} /> : page === 'Rezervasyon örneği' && demoOwner ? <Example /> : !firm.owner ? <>
         <h2>Görevlerim</h2>

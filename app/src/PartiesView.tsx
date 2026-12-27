@@ -12,7 +12,7 @@ import {
   type PartyKind,
 } from './domain/parties'
 
-const initialParties: Party[] = [
+export const initialParties: Party[] = [
   { id: 'customer-mus-001', kind: 'customer', code: 'MUS-001', name: 'İnegöl Salon Mobilya', phone: '0224 000 00 01' },
   { id: 'supplier-ted-001', kind: 'supplier', code: 'TED-001', name: 'Yıldız Sunta A.Ş.', phone: '0224 000 00 10' },
 ]
@@ -160,7 +160,7 @@ function Directory({store, initial}: {store?: PartyStore, initial: Party[]}) {
   return (
     <fieldset className="parties" disabled={busy} aria-label="Müşteri ve tedarikçi kartları">
       <h2>Müşteri ve tedarikçi</h2>
-      {!store && <p className="demo-warning">Yerel demo · Kayıtlar bu ekrandan ayrılınca silinir.</p>}
+      {(!store || store.demo) && <p className="demo-warning">Yerel demo · Kayıtlar firma değiştirildiğinde veya sayfa yenilendiğinde silinir.</p>}
       <div className="tabs" role="group" aria-label="Kart türü">
         {(['customer','supplier'] as const).map(type =>
           <button key={type} aria-pressed={kind === type} onClick={() => switchKind(type)}>
@@ -221,7 +221,7 @@ function Directory({store, initial}: {store?: PartyStore, initial: Party[]}) {
             placeholder="kod;ad;telefon;not" />
         </label>
         <div className="actions">
-          {!store && <button className="secondary" onClick={() => changeCsv(sampleImportCsv)}>Örnek hatalı veri yükle</button>}
+          {(!store || store.demo) && <button className="secondary" onClick={() => changeCsv(sampleImportCsv)}>Örnek hatalı veri yükle</button>}
           <button onClick={() => {
             setMessage(undefined)
             setPreview(previewPartyImport(csvText, parties, kind))

@@ -1,0 +1,227 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { ClipboardList, Plus, Trash2 } from 'lucide-react'
+import { planLine, type OrderStore, type OrderData, type OrderInput } from './orderStore'
+import { balance } from './stockStore'
+import './orders.css'
+
+type Order = OrderData['orders'][number]
+type Body = Omit<OrderInput,'requestId'>
+type Row = {key:number, variantId:string, quantity:string, unitPrice:string}
+const blank = (key:number):Row => ({key,variantId:'',quantity:'1',unitPrice:''})
+const currency = new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'})
+const qty = new Intl.NumberFormat('tr-TR',{maximumFractionDigits:3})
+const date = (day:string) => day.slice(0,10).split('-').reverse().join('.')
+const total = (lines:Body['lines']) => currency.format(lines.reduce((amount,line) =>
+  amount + Math.round(line.quantity * Math.round(line.unitPrice*100)),0)/100)
+
+function indexItems(data:OrderData) {
+  const products = new Map(data.catalog.products.map(p => [p.id,p]))
+  return new Map(data.catalog.variants.flatMap(v => {
+    const p = products.get(v.productId)
+    return p ? [[v.id,{product:p,name:[p.name,v.label,v.sku].join(' · ')}] as const] : []
+  }))
+}
+type Items = ReturnType<typeof indexItems>
+
+export function OrdersView({store}:{store:OrderStore}) {
+  const [result, setResult] = useState<{source:OrderStore,data:OrderData|null}>()
+  const [revision, refresh] = useState(0)
+  const [approved, setApproved] = useState('')
+  useEffect(() => {
+    let current = true
+    store.list().then(data => {
+      if (current) setResult({source:store,data})
+    }).catch(() => {
+      if (current) setResult({source:store,data:null})
+    })
+    return () => { current = false }
+  },[store,revision])
+  function reload(id:string) {
+    setApproved(id)
+    setResult(undefined)
+    refresh(n => n+1)
+  }
+  const data = result?.source === store ? result.data : undefined
+  return <div className="orders">
+    <div className="ord-bar"><h2>Siparişler</h2>{store.demo && <small>Yerel demo</small>}</div>
+    {approved && <p role="status">Sipariş onaylandı. Kayıt numarası {approved}</p>}
+    {data === undefined ? <p role="status">Siparişler yükleniyor…</p> : data === null ? <>
+      <p role="alert">Sipariş listesi alınamadı. Bağlantınızı kontrol edin.</p>
+      <button onClick={() => reload(approved)}>Tekrar dene</button>
+    </> : <Workspace data={data} store={store} approved={approved} reload={reload} />}
+  </div>
+}
+
+function Workspace({data,store,approved,reload}:{
+  data:OrderData,store:OrderStore,approved:string,reload:(id:string)=>void
+}) {
+  const [creating, create] = useState(!approved)
+  const [selected, choose] = useState(approved)
+  const items = indexItems(data)
+  const history = [...data.orders].sort((a,b) => Date.parse(b.createdAt)-Date.parse(a.createdAt))
+  const current = history.find(order => order.id === selected) ?? (!selected ? history[0] : undefined)
+  const customer = (id:string) => data.customers.find(c => c.id === id)?.name ?? 'Müşteri bulunamadı'
+  return <>
+    {creating ? <Draft {...{data,store,items}} done={reload} /> :
+      <button onClick={() => create(true)}><Plus size={16} aria-hidden="true"/>Yeni sipariş</button>}
+    <div className="ord-bar"><h3><ClipboardList size={18} aria-hidden="true"/>Sipariş geçmişi ({history.length})</h3></div>
+    {!history.length ? <p>Henüz onaylanmış sipariş yok.</p> :
+      <label>Kayıtlı sipariş<select value={current?.id ?? ''} onChange={e => choose(e.target.value)}>
+        {!current && <option value="">Sipariş seçin</option>}
+        {history.map(order => <option key={order.id} value={order.id}>
+          {date(order.createdAt)} · {customer(order.customerId)} · {total(order.lines)} · {order.id}
+        </option>)}
+      </select></label>}
+    {current && <article className="ord-box">
+      <div className="ord-bar"><h3>{customer(current.customerId)}</h3><strong>{total(current.lines)}</strong></div>
+      <p>Sipariş no {current.id} · {data.warehouses.find(w => w.id === current.warehouseId)?.name}</p>
+      <p>Teslim {date(current.dueDate)} · {current.address}</p>
+      <p>Malzeme açığı onay anına aittir. Yoldaki alımlar henüz hesaba katılmıyor.</p>
+      {current.lines.map(line => <Detail key={line.id} order={current} {...{data,line,items}} />)}
+    </article>}
+  </>
+}
+
+function Detail({data,order,line,items}:{data:OrderData,order:Order,line:Order['lines'][number],items:Items}) {
+  const bom = data.versions.find(v => v.id === line.bomId)
+  const route = data.versions.find(v => v.id === line.routeId)
+  let plan:ReturnType<typeof planLine> | undefined
+  try { plan = planLine(data,order,line) } catch { plan = undefined }
+  return <section className="ord-detail">
+    <strong>{items.get(line.variantId)?.name ?? line.variantId}</strong>
+    <p>{qty.format(line.quantity)} × {currency.format(line.unitPrice)} · {total([line])}</p>
+    <div className="ord-stats">
+      <span>Hazırdan ayrılan <b>{qty.format(line.allocated)}</b></span>
+      <span>Üretim ihtiyacı <b>{qty.format(plan?.production ?? line.quantity-line.allocated)}</b></span>
+      {bom && plan && <span>Üretilebilir <b>{qty.format(plan.plannable)}</b></span>}
+    </div>
+    <p>{bom ? 'Reçete sürümü ' + bom.version : 'Reçete yok. Malzeme ihtiyacı hesaplanamıyor.'}
+      {' · '}{route ? 'Rota sürümü ' + route.version : 'Rota yok'}</p>
+    {bom && !plan && <p role="alert">Bu satır için malzeme planı hesaplanamadı.</p>}
+    {bom && plan?.materials.map(m => <div className="ord-material" key={m.variantId}>
+      <strong>{items.get(m.variantId)?.name ?? m.variantId} ({items.get(m.variantId)?.product.unit})</strong>
+      <span>İhtiyaç {qty.format(m.required)}</span><span>Ayrılan {qty.format(m.allocated)}</span>
+      <b className={m.shortage > 0 ? 'ord-warning' : ''}>Açık {qty.format(m.shortage)}</b>
+    </div>)}
+  </section>
+}
+
+function Draft({data,store,items,done}:{data:OrderData,store:OrderStore,items:Items,done:(id:string)=>void}) {
+  const customers = data.customers.filter(c => c.active !== false && c.kind === 'customer')
+  const variants = [...items].filter(([,v]) => v.product.kind === 'finished' && v.product.active !== false)
+  const [warehouse, select] = useState(data.warehouses[0]?.id ?? '')
+  const [rows, setRows] = useState<Row[]>([blank(0)])
+  const [review, setReview] = useState<Body>()
+  const [error, fail] = useState('')
+  const [busy, setBusy] = useState(false)
+  const next = useRef(1)
+  const locked = useRef(false)
+  const requests = useRef(new Map<string,string>())
+
+  function patch(key:number, changes:Partial<Row>) {
+    setRows(rows.map(row => row.key === key ? {...row,...changes} : row))
+  }
+  function inspect(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (locked.current || review) return
+    const fields = new FormData(event.currentTarget)
+    const read = (name:string) => String(fields.get(name) ?? '').trim()
+    const customerId = read('customerId')
+    const dueDate = read('dueDate')
+    const address = read('address')
+    if (!customerId || !warehouse || !dueDate || !address) return fail('Müşteri, depo, teslim tarihi ve adres gereklidir.')
+    const lines:Body['lines'] = []
+    for (const row of rows) {
+      const quantity = Number(row.quantity)
+      const unitPrice = Number(row.unitPrice)
+      if (!row.variantId || !Number.isSafeInteger(quantity) || quantity <= 0) return fail('Her satırda mamul seçin ve pozitif tam adet girin.')
+      if (!row.unitPrice || !/^\d+(\.\d{1,2})?$/.test(row.unitPrice) || !Number.isSafeInteger(Math.round(unitPrice*100)))
+        return fail('Birim fiyatı sıfır veya daha büyük ve en fazla iki ondalık basamakla girin.')
+      if (lines.some(l => l.variantId === row.variantId)) return fail('Aynı varyantı tek satırda birleştirin.')
+      lines.push({variantId:row.variantId,quantity,unitPrice})
+    }
+    fail('')
+    setReview({customerId,warehouseId:warehouse,address,dueDate,lines})
+  }
+
+  async function approve() {
+    if (!review || locked.current) return
+    locked.current = true
+    setBusy(true)
+    fail('')
+    try {
+      const key = JSON.stringify(review)
+      const requestId = requests.current.get(key) ?? crypto.randomUUID()
+      requests.current.set(key,requestId)
+      const id = await store.approve({...review,requestId})
+      done(id)
+    } catch {
+      fail('Sipariş onayı doğrulanamadı. Bilgileri ve bağlantınızı kontrol edin. Aynı siparişle tekrar deneyebilirsiniz.')
+    } finally {
+      locked.current = false
+      setBusy(false)
+    }
+  }
+
+  if (!customers.length || !variants.length || !data.warehouses.length)
+    return <p role="status">Sipariş için aktif bir müşteri, depo ve aktif mamul varyantı gereklidir.</p>
+  return <form onSubmit={inspect} className="ord-box">
+    <h3>{review ? 'Onay öncesi stok önizlemesi' : 'Yeni sipariş'}</h3>
+    <fieldset disabled={!!review}>
+      <div className="ord-grid">
+        <label>Müşteri<select name="customerId" required defaultValue="">
+          <option value="" disabled>Müşteri seçin</option>
+          {customers.map(c => <option key={c.id} value={c.id}>{c.name} · {c.code}</option>)}
+        </select></label>
+        <label>Depo<select name="warehouseId" value={warehouse} onChange={e => select(e.target.value)}>
+          {data.warehouses.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
+        </select></label>
+        <label>Teslim tarihi<input type="date" name="dueDate" required /></label>
+      </div>
+      <label>Teslimat adresi<textarea name="address" rows={2} required /></label>
+      {rows.map((row,i) => {
+        const available = row.variantId ? balance(data.events,warehouse,row.variantId).available : 0
+        const count = Math.max(0,Number(row.quantity))
+        const allocated = Math.min(count,available)
+        const hasBom = data.versions.some(v => v.variantId === row.variantId && v.kind === 'bom')
+        return <div key={row.key} className="ord-item">
+          <div className="ord-bar"><strong>Kalem {i+1}</strong>
+            {rows.length > 1 && !review && <button type="button" className="secondary" aria-label={'Satırı kaldır ' + (i+1)}
+              onClick={() => setRows(rows.filter(r => r.key !== row.key))}><Trash2 size={16} aria-hidden="true"/>Kaldır</button>}
+          </div>
+          <div className="ord-grid">
+            <label>Mamul varyantı<select required value={row.variantId} onChange={e => {
+              const variantId = e.target.value
+              patch(row.key,{variantId,unitPrice:String(items.get(variantId)?.product.salePrice ?? '')})
+            }}>
+              <option value="" disabled>Mamul seçin</option>
+              {variants.map(([id,v]) => <option key={id} value={id}>{v.name}</option>)}
+            </select></label>
+            <label>Adet<input type="number" required min="1" step="1" value={row.quantity}
+              onChange={e => patch(row.key,{quantity:e.target.value})} /></label>
+            <label>Birim fiyat (TL)<input type="number" min="0" step="0.01" required value={row.unitPrice}
+              onChange={e => patch(row.key,{unitPrice:e.target.value})} /></label>
+          </div>
+          {row.variantId && <>
+            <div className="ord-stats"><span>Serbest stok <b>{qty.format(available)}</b></span>
+              <span>Ayrılabilir <b>{qty.format(allocated)}</b></span><span>Üretim ihtiyacı <b>{qty.format(count-allocated)}</b></span></div>
+            {!hasBom && <p className="ord-warning">Reçete yok. Malzeme ihtiyacı hesaplanamaz.</p>}
+          </>}
+        </div>
+      })}
+    </fieldset>
+    {error && <p role="alert">{error}</p>}
+    {review ? <>
+      <div className="ord-bar"><strong>Toplam {total(review.lines)}</strong></div>
+      <p>Henüz stok ayrılmadı. Kesin onay siparişi kaydeder ve o anda serbest olan stoktan rezervasyon yapar.</p>
+      <div className="ord-bar">
+        <button type="button" className="secondary" disabled={busy} onClick={() => { setReview(undefined); fail('') }}>Düzenle</button>
+        <button type="button" disabled={busy} onClick={approve}>{busy ? 'Onaylanıyor…' : 'Siparişi kesin onayla'}</button>
+      </div>
+    </> : <div className="ord-bar">
+      <button type="button" className="secondary" onClick={() => setRows([...rows,blank(next.current++)])}>
+        <Plus size={16} aria-hidden="true"/>Satır ekle</button>
+      <button type="submit">Stok önizlemesi</button>
+    </div>}
+  </form>
+}

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 const root = new URL('../../supabase/', import.meta.url)
 const sql = path => readFile(new URL(path, root), 'utf8')
 
-test('Local PostgreSQL: tenant access, parties, catalog and production versions', async () => {
+test('Local PostgreSQL: tenant access, parties, catalog, production versions, stock and sales orders', async () => {
   const db = new PGlite()
   try {
     // Minimal Auth contract for local tests. No external connection.
@@ -23,7 +23,7 @@ test('Local PostgreSQL: tenant access, parties, catalog and production versions'
     for (const file of (await readdir(new URL('migrations/', root))).sort()) {
       if (file.endsWith('.sql')) await db.exec(await sql('migrations/' + file))
     }
-    for (const name of ['tenant_access', 'parties', 'catalog', 'catalog_details', 'production_versions']) {
+    for (const name of ['tenant_access', 'parties', 'catalog', 'catalog_details', 'production_versions', 'stock_events', 'sales_orders']) {
       await db.exec(await sql('tests/' + name + '.sql'))
       assert.equal((await db.query('select count(*)::int n from auth.users')).rows[0].n, 0)
     }

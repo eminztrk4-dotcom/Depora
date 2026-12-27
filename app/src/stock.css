@@ -1,0 +1,36 @@
+.stock {container-type:inline-size}
+.stock .stock-head,.stock h3,.stock button {display:flex;align-items:center;gap:8px}
+.stock .stock-head {flex-wrap:wrap}
+.stock .stock-head button {margin:0 0 0 auto}
+.stock h3 {margin:22px 0 10px}
+.stock button {min-height:44px;justify-content:center}
+.stock fieldset {min-inline-size:0;border:0;padding:0;margin:0}
+.stock .stock-picker,.stock-fields,.stock-summary,.stock article {display:grid;gap:12px;align-items:end}
+.stock .stock-picker {grid-template-columns:minmax(0,1fr) minmax(0,2fr);margin-top:16px}
+.stock label {display:block;min-width:0;font-weight:600;margin:0}
+.stock select,.stock input {width:100%;min-width:0;padding:10px 12px;border:1px solid #b3c3d3;border-radius:8px;min-height:44px;background:#fff;font-weight:400;text-overflow:ellipsis;margin:5px 0 0;display:block}
+.stock-summary {grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0;align-items:stretch}
+.stock-summary div {border:1px solid var(--line);border-radius:12px;background:#f6f8fb;padding:14px;color:var(--muted)}
+.stock-summary strong {display:block;font-size:clamp(18px,3cqi,24px);color:var(--ink);font-variant-numeric:tabular-nums}
+.stock-summary div:last-child {background:#e4f7ef;border-color:#c3e8dc}
+.stock-summary div:last-child,.stock-summary div:last-child strong {color:#006149}
+.stock form {border:1px solid var(--line);border-radius:12px;padding:18px}
+.stock form h3 {margin:0 0 14px}
+.stock-fields {grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+.stock form p {font-size:13px}
+.stock p[role] {padding:10px 12px;border-radius:8px;background:#e6f6f0;color:#00644d}
+.stock p[role=alert] {background:#fff0eb;color:#9b311f}
+.stock article {border-top:1px solid var(--line);grid-template-columns:2fr 1fr 1fr;padding:14px 0;align-items:start;color:var(--muted);font-variant-numeric:tabular-nums}
+.stock article :is(strong,b) {color:var(--ink)}
+.stock time {display:block;font-size:13px}
+@container (max-width:590px) {
+  .stock .stock-picker {grid-template-columns:minmax(0,1fr)}
+  .stock-summary {gap:5px}
+  .stock-summary div {font-size:12px;padding:9px 6px}
+  .stock-summary strong {font-size:15px}
+  .stock :is(select,input) {font-size:16px}
+  .stock form {padding:12px}
+  .stock form button {width:100%}
+  .stock article {grid-template-columns:1fr 1fr;gap:6px}
+  .stock article > div:first-child {grid-column:1/-1}
+}
