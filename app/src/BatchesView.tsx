@@ -121,7 +121,8 @@ function Board({data,store,reload,requests}:{requests:Map<string,string>,data:Ba
             <p>Ek başlangıç için önceki adımın sağlam bildirimi bekleniyor.</p>}
           <div className="batch-actions">
             {work.position > 1 && work.available > 0 && <Report kind="start" {...{work,busy,run}} />}
-            {work.started > work.good && <Report kind="good" {...{work,busy,run}} />}
+            {work.assigned && <p>Sağlam miktarı atanan çalışan bildirir.</p>}
+            {!work.assigned && work.started > work.good && <Report kind="good" {...{work,busy,run}} />}
           </div>
           {error?.id === work.id && <p role="alert">{error.text}</p>}
         </section>)}

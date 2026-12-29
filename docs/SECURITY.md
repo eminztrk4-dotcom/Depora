@@ -47,3 +47,5 @@ Sprint 08 yerel onay ve okuma aktif firma sahibiyle sınırlıdır. Siparişe ay
 Sprint 09 yalnız aktif firma sahibi. Firma kapsamı kilitlenir. Kabul aşımı, başka firmaya yazma, aynı isteği farklı içerikle kullanma ve çifte tahsis reddedilir.
 
 Sprint 10 start_batch ve report_work aktif firma sahibini doğrular. batch: çıkışları ve order-line: rezervasyonları manuel müdahaleye kapalıdır.
+
+Sprint 11 işçi sadece kendi görevine list_tasks ve log_task üzerinden erişir. Personel listesi ve atama firma sahibine aittir. Bir çalışanın eşzamanlı iki etkin sayacı olamaz.

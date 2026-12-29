@@ -1,5 +1,9 @@
 # Güncel durum ve devir notları
 
+## 29 Aralık 2026 — Sprint 11 yerel işçi akışı
+- Sprint 10 uzak Git kaydı af74830. Aktif sahibin görev ataması ve işçinin kendi görevinde süre, sorun, sağlam, fire ve yeniden işleme bildirimi eklendi. SQL işlev sınırı ve TypeScript tür hataları düzeltildi. Yerel PostgreSQL, tür, lint, derleme ve Edge demo dört genişlik geçti. UR-04 8 parçadan 6 sağlam, 1 fire, 1 yeniden işleme. UR-05 denetimli saatle 120 dakikadan 30 dakika düşüldü. YT-02 yerel SQL başka görev ve yetkisiz erişim kontrolleri geçti.
+- Depora-Dev Sprint 10 seviyesinde. Sprint 11 uzak geçişi ve gerçek işçi oturumu ayrıca onay gerektiriyor. Sıradaki bağımsız adım Sprint 12 paket ve sevkiyat akışı.
+
 ## 27 Aralık 2026 — Sprint 10 üretim planı ve iş emirleri
 - Sprint 09 uzak Git kaydı 1742c96. Sprint 10 Depora-Dev sürümü 20261227215436 ile eşleşti. İlk adım partiyle başlar, üretime çıkan miktar ve rezervasyon birlikte azalır. Sonraki iş yalnız önceki sağlam adedi alır.
 - Depora-Dev gerçek iki oturum 20 ürün için 16 birimlik iki eşzamanlı başlangıçtan yalnız birini kabul etti. Kalan 4, panel fiziksel 0 ayrılan 0. 8 sağlam sonrası 9 reddedildi, 8 geçti. Tekrar ve firma ayrımı başarılı. Geçici veriler temizlendi.

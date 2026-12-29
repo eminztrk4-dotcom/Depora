@@ -4,7 +4,7 @@ import type { StockStore } from './stockStore.ts'
 
 export type Plan = {lineId:string,customer:string,product:string,dueDate:string,production:number,
   started:number,remaining:number,plannable:number,warning?:string}
-export type Work = {id:string,position:number,name:string,target:number,started:number,good:number,available:number}
+export type Work = {id:string,position:number,name:string,target:number,started:number,good:number,available:number,assigned?:boolean}
 export type Batch = {id:string,lineId:string,quantity:number,createdAt:string,steps:Work[]}
 export type BatchData = {plans:Plan[],batches:Batch[]}
 export type BatchStore = {
@@ -22,7 +22,7 @@ function updateLimits(batch:Batch) {
 }
 
 export function createBatchStore(client:SupabaseClient|null,organizationId:string,orders:OrderStore,
-  stock:StockStore,started:Map<string,number>):BatchStore {
+  stock:StockStore,started:Map<string,number>, assignments=new Map<string,string>()):BatchStore {
   const demo:Batch[] = []
   const requests = new Map<string,{signature:string,id:string}>()
   function prior(key:string,signature:string) {
@@ -31,17 +31,17 @@ export function createBatchStore(client:SupabaseClient|null,organizationId:strin
     return result?.id
   }
   async function history() {
-    if (!client) return structuredClone(demo)
+    if (!client) return structuredClone(demo).map(b=>({...b,steps:b.steps.map(step=>({...step,assigned:assignments.has(step.id)}))}))
     const rows:Batch[] = []
     for (;;) {
       const {data} = await client.from('production_batches').select(
-        'id,lineId:order_line_id,quantity,createdAt:created_at,steps:work_orders(id,position,name,target,events:work_events(kind,quantity))'
+        'id,lineId:order_line_id,quantity,createdAt:created_at,steps:work_orders(*,events:work_events(kind,quantity))'
       ).eq('organization_id',organizationId).order('created_at',{ascending:false}).order('id')
         .range(rows.length,rows.length+499).throwOnError()
       for (const row of data) rows.push(updateLimits({...row,steps:row.steps.sort((a,b)=>a.position-b.position)
         .map(({events,...step})=>{
-          const sum = (kind:string) => events.reduce((n,e)=>e.kind===kind ? n+e.quantity : n,0)
-          return {...step,started:sum('start'),good:sum('good'),available:0}
+          const sum = (kind:string) => events.reduce((n:number,e:{kind:string,quantity:number})=>e.kind===kind ? n+e.quantity : n,0)
+          return {id:step.id,name:step.name,target:step.target,position:step.position,assigned:!!step.worker_id,started:sum('start'),good:sum('good'),available:0}
         })}))
       if (data.length<500) return rows
     }
@@ -113,6 +113,7 @@ export function createBatchStore(client:SupabaseClient|null,organizationId:strin
       const signature = JSON.stringify([workId,kind,quantity])
       const previous = prior(requestId,signature)
       if (previous) return previous
+      if (kind==='good' && assignments.has(workId)) throw new Error('Atanan çalışan bildirmeli.')
       const batch = demo.find(b=>b.steps.some(s=>s.id===workId))
       const work = batch?.steps.find(s=>s.id===workId)
       if (!batch || !work || !Number.isSafeInteger(quantity) || quantity<=0 ||

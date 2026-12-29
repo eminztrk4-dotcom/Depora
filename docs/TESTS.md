@@ -79,3 +79,5 @@ Sprint 08 sales_orders.sql sipariş bağlantısı, tekrar, firma ayrımı ve sı
 Sprint 09 purchasing.sql ve purchasing.test.ts 10 birimden 6 kabul, 4 açık, gecikme, tekrar ve fazla kabulü kapsar. Edge testinde bağımsız alım, Depora-Dev üzerinde siparişe bağlı alım sınandı.
 
 Sprint 10 production_batches.sql ve planning.test.ts 20/16 başlangıç, 8/9 sınırı, çift istek, yetki ve stok mutabakatını sınar. Edge testi ikinci adım başlangıcını da kapsar.
+
+Sprint 11 worker_tasks.sql YT-02 ve UR-04 yetki, tekrar, duraklama ve miktar sınırlarını kapsar. planning.test.ts mola düşümünü, catalog.browser.mjs atama ve işçi bildirimini sınar.

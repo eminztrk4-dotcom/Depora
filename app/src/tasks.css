@@ -1,0 +1,38 @@
+.tasks {display:grid;gap:16px;container-type:inline-size;min-width:0;overflow-wrap:anywhere}
+.tasks :is(h2,h3,p) {margin:0}
+.task-bar,.task-info,.task-info span,.task-buttons,.tasks button,.task-form {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.task-bar {justify-content:space-between}
+.tasks button {margin:0;min-height:46px;justify-content:center}
+.tasks .task-card {display:grid;gap:12px;min-width:0;padding:18px;background:white;border:1px solid var(--line);border-radius:12px}
+.task-info {gap:8px 18px;font-size:13px;color:#42536b}
+.task-info span {gap:5px}
+.task-state {border-radius:8px;background:#edf2f7;padding:5px 10px;font-size:13px;font-weight:600}
+.task-state.running {background:#dcf6ec;color:#00634c}
+.task-state.paused {background:#fff1ce;color:#724408}
+.task-stats {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.task-stats span {border-radius:8px;padding:10px;background:#f3f6fa;color:#455973;font-size:13px}
+.task-stats b {display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.task-stats span:last-child {background:#e3f7ef}
+.task-stats span:last-child b {color:#00654d}
+.tasks fieldset {border:0;min-inline-size:0;padding:0;margin:0}
+.task-actions {display:grid;gap:12px}
+.task-buttons:empty {display:none}
+.task-form {align-items:end}
+.task-actions .task-form {border-top:1px solid var(--line);padding-top:12px}
+.tasks label {display:block;min-width:0;margin:0;flex:1 1 140px;font-weight:600}
+.tasks :is(input,select) {display:block;width:100%;min-width:0;margin:5px 0 0;min-height:46px;padding:10px;background:white;border:1px solid #aebed1;border-radius:8px;font-size:16px;font-weight:400;text-overflow:ellipsis}
+.tasks p[role],.tasks .task-alert {padding:10px 12px;border-radius:8px}
+.tasks p[role=status] {background:#e6f6f0;color:#00644d}
+.tasks p[role=alert] {background:#fff0ea;color:#9b3018}
+.tasks .task-alert {background:#fff6df;color:#744607}
+.tasks button:disabled {cursor:not-allowed;opacity:.6}
+@container (max-width:760px) {
+  .task-stats {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .task-form button,.task-buttons button {flex:1 1 auto}
+}
+@container (max-width:480px) {
+  .tasks .task-card {padding:12px}
+  .task-form label,.task-form button {flex-basis:100%}
+  .task-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .task-stats span {padding:8px}
+}

@@ -1,3 +1,4 @@
+import { createTaskStore } from '../taskStore.ts'
 import { createBatchStore } from '../batchStore.ts'
 import { createCatalogStore } from '../catalogStore.ts'
 import { createProductionStore } from '../productionStore.ts'
@@ -87,4 +88,27 @@ it('starts 16 of 20 once, hands off 8 good pieces, and keeps the remaining four 
   const {materials} = planLine(data,order,order.lines[0])
   assert.equal(materials.find(m=>m.variantId==='var-mdf')?.shortage,4)
   assert.equal(materials.find(m=>m.variantId==='var-vd')?.allocated,64)
+})
+
+it('UR-04 and UR-05 separate work outcomes and exclude paused minutes',async()=>{
+  let now=0
+  const worker=createTaskStore(null,'demo',false,null,new Map(),()=>now*60000)
+  const [{workId}] = (await worker.list()).tasks
+  await assert.rejects(worker.log('other','begin',0,'','x'))
+  await worker.log(workId,'begin',0,'','a')
+  now=45
+  await worker.log(workId,'pause',0,'','p')
+  await assert.rejects(worker.log(workId,'good',1,'','invalid'))
+  now=75
+  await worker.log(workId,'resume',0,'','r')
+  await worker.log(workId,'issue',0,'Bant','i')
+  await worker.log(workId,'good',6,'','g')
+  await worker.log(workId,'good',6,'','g')
+  await worker.log(workId,'scrap',1,'','s')
+  await worker.log(workId,'rework',1,'','w')
+  await assert.rejects(worker.log(workId,'good',1,'','overflow'))
+  now=120
+  await worker.log(workId,'finish',0,'','f')
+  const [task]=(await worker.list()).tasks
+  assert.deepEqual([task.minutes,task.good,task.scrap,task.rework,task.issue],[90,6,1,1,'Bant'])
 })

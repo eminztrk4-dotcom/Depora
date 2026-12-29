@@ -49,3 +49,5 @@ Sprint 08 yerel orders müşteri ve depoyu, order_lines varyant, fiyat, hazır m
 Sprint 09 purchase_orders tek malzeme ve isteğe bağlı satış satırı içerir. purchase_receipts her kabulü stok girişine bağlar. Yoldaki miktar fiziksel değildir. Siparişe bağlı kabul aynı işlemde rezervasyon yapar.
 
 Sprint 10 production_batches satış satırını, work_orders sabit rotanın adımlarını ve work_events kısmi başlangıç ve sağlam miktarları saklar. Satıra bağlı release ve partiye bağlı issue aynı işlemde yazılır.
+
+Sprint 11 work_orders atama ve süre durumunu, task_events atama ve çalışan bildirimlerini tutar. Sadece sağlam adet sonraki adıma aktarılır.

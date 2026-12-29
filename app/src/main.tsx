@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { emailRedirect, passwordPreference, getRememberMe, setRememberMe, supabase } from './supabase'
 import { reserve } from './domain/reserve'
+import type { TaskStore } from './taskStore'
 import type { BatchStore } from './batchStore'
 import type { PurchaseStore } from './purchaseStore'
 import type { OrderStore } from './orderStore'
@@ -17,6 +18,7 @@ import './style.css'
 import './welcome.css'
 
 const Dashboard = lazy(async () => ({ default: (await import('./Dashboard')).Dashboard }))
+const TasksView = lazy(async () => ({ default: (await import('./TasksView')).TasksView }))
 const BatchesView = lazy(async () => ({ default: (await import('./BatchesView')).BatchesView }))
 const PurchasesView = lazy(async () => ({ default: (await import('./PurchasesView')).PurchasesView }))
 const OrdersView = lazy(async () => ({ default: (await import('./OrdersView')).OrdersView }))
@@ -166,6 +168,7 @@ const icons = {
   'Siparişler': ShoppingCart,
   'Satın alma': Truck,
   'Üretim planı': Factory,
+  'İş atamaları': ClipboardList,
   'Rezervasyon örneği': PackageCheck
 }
 
@@ -221,22 +224,32 @@ function Pages({ firm, client, picker }: { firm: Company, client: SupabaseClient
       async receive(...args) { return (await load()).receive(...args) },
     }
   }, [client,firm.id,store,stock,orders])
+  const assignments = useMemo(()=>new Map<string,string>(),[])
   const batches = useMemo<BatchStore | null>(() => {
     if (!orders || !stock) return null
     let current: Promise<BatchStore> | undefined
-    const load = () => current ??= import('./batchStore').then(m => m.createBatchStore(client,firm.id,orders,stock,demoStarted))
+    const load = () => current ??= import('./batchStore').then(m => m.createBatchStore(client,firm.id,orders,stock,demoStarted,assignments))
     return {
       demo:stock.demo,
       async list() { return (await load()).list() },
       async start(...args) { return (await load()).start(...args) },
       async report(...args) { return (await load()).report(...args) },
     }
-  }, [client,firm.id,orders,stock,demoStarted])
+  }, [client,firm.id,orders,stock,demoStarted,assignments])
+  const tasks = useMemo<TaskStore>(() => {
+    let current: Promise<TaskStore> | undefined
+    const load = () => current ??= import('./taskStore').then(m=>m.createTaskStore(client,firm.id,firm.owner,batches,assignments))
+    return {
+      owner:firm.owner,demo:!client,
+      async list() { return (await load()).list() },
+      async assign(...args) { return (await load()).assign(...args) },
+      async log(...args) { return (await load()).log(...args) },
+    }
+  },[client,firm.id,firm.owner,batches,assignments])
   const demoOwner = !client && firm.owner
-  const hasDetail = firm.owner || !client
   const menu: (keyof typeof icons)[] = ['Genel bakış']
-  if (hasDetail) menu.push(detail)
-  if (firm.owner) menu.push('Müşteri ve tedarikçi', 'Ürün ve varyantlar', 'Reçete ve rota', 'Stok hareketleri', 'Siparişler', 'Satın alma', 'Üretim planı')
+  menu.push(detail)
+  if (firm.owner) menu.push('Müşteri ve tedarikçi', 'Ürün ve varyantlar', 'Reçete ve rota', 'Stok hareketleri', 'Siparişler', 'Satın alma', 'Üretim planı', 'İş atamaları')
   if (demoOwner) menu.push('Rezervasyon örneği')
   return <div className="workspace">
     <aside className="rail">
@@ -258,19 +271,17 @@ function Pages({ firm, client, picker }: { firm: Company, client: SupabaseClient
         <small>{client ? 'Firma özeti' : 'Örnek veriler'}</small>
         <h2>{firm.name}</h2>
         <p>{firm.owner ? 'Şubelerinizi ve bağlı depolarınızı inceleyin.' : client ?
-          'İş emri modülü henüz kullanıma açılmadı. Açıldığında size atanan görevleri burada görebileceksiniz.' :
+          'Size atanan iş emirlerini görüntüleyebilir ve ilerlemenizi bildirebilirsiniz.' :
           'Bu firmada işçi olarak görevlerinizi görebilirsiniz. Şube ve depo listelerine erişiminiz yok.'}</p>
-        {hasDetail && <button onClick={() => setPage(detail)}>{firm.owner ? 'Depoları görüntüle' : 'Görevlerime git'} →</button>}
+        <button onClick={() => setPage(detail)}>{firm.owner ? 'Depoları görüntüle' : 'Görevlerime git'} →</button>
       </> : page === 'Üretim planı' && batches ? <Suspense fallback={<p>Üretim yükleniyor…</p>}><BatchesView store={batches} /></Suspense>
         : page === 'Satın alma' && purchases ? <Suspense fallback={<p>Alımlar yükleniyor…</p>}><PurchasesView store={purchases} /></Suspense>
         : page === 'Siparişler' && orders ? <Suspense fallback={<p>Siparişler yükleniyor…</p>}><OrdersView store={orders} /></Suspense>
         : page === 'Stok hareketleri' && stock ? <Suspense fallback={<p>Stok yükleniyor…</p>}><StockView store={stock} /></Suspense>
         : page === 'Reçete ve rota' && production ? <Suspense fallback={<p>Reçeteler yükleniyor…</p>}><ProductionView store={production} /></Suspense>
         : page === 'Ürün ve varyantlar' && catalog ? <Suspense fallback={<p>Katalog yükleniyor…</p>}><CatalogView store={catalog} /></Suspense>
-        : page === 'Müşteri ve tedarikçi' && firm.owner ? <PartiesView store={store} /> : page === 'Rezervasyon örneği' && demoOwner ? <Example /> : !firm.owner ? <>
-        <h2>Görevlerim</h2>
-        <p>{client ? 'İş emri modülü henüz kullanıma açılmadı.' : 'Şu anda atanmış görev yok.'}</p>
-      </> : <>
+        : page === 'Müşteri ve tedarikçi' && firm.owner ? <PartiesView store={store} /> : page === 'Rezervasyon örneği' && demoOwner ? <Example /> : !firm.owner || page === 'İş atamaları' ?
+        <Suspense fallback={<p>İşler yükleniyor…</p>}><TasksView store={tasks} /></Suspense> : <>
         <h2>Şubeler ve depolar</h2>
         {client ? <List client={client} id={firm.id} load={locations}>
           {branches => <Branches items={branches} />}
