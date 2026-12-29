@@ -19,7 +19,7 @@ import { Building2, ChevronDown, ClipboardList, LayoutDashboard, LogOut, Boxes, 
 import './style.css'
 import './welcome.css'
 
-const Dashboard = lazy(async () => ({ default: (await import('./Dashboard')).Dashboard }))
+const Overview = lazy(async () => ({ default: (await import('./Overview')).Overview }))
 const CostsView = lazy(async () => ({ default: (await import('./CostsView')).CostsView }))
 const ShippingView = lazy(async () => ({ default: (await import('./ShippingView')).ShippingView }))
 const TasksView = lazy(async () => ({ default: (await import('./TasksView')).TasksView }))
@@ -286,7 +286,7 @@ function Pages({ firm, client, picker }: { firm: Company, client: SupabaseClient
         {firm.owner ? 'İşletme sahibi' : 'İşçi'}
       </div>
     </aside>
-    {demoOwner && page === 'Genel bakış' ? <Suspense fallback={<p>Özet yükleniyor…</p>}><Dashboard onNavigate={setPage} /></Suspense> :
+    {firm.owner && orders && shipping && batches && page === 'Genel bakış' ? <Suspense fallback={<p>Özet yükleniyor…</p>}><Overview key={firm.id} {...{orders,shipping,batches,tasks}} onNavigate={setPage} /></Suspense> :
     <section className="content" aria-live="polite">
       {page === 'Genel bakış' ? <>
         <small>{client ? 'Firma özeti' : 'Örnek veriler'}</small>

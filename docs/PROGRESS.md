@@ -1,5 +1,9 @@
 # Güncel durum ve devir notları
 
+## 29 Aralık 2026 — Sprint 14 yerel yönetim özeti
+- Sprint 13 GitHub 6897cb1. Firma sahibinde sekiz filtre, kayda bağlı anlık uyarılar ve liste geçişi. Açık sorunlar yenilemede tekrar üretilmez, çözülenler açık listeden düşer. Ayrı bildirim arşivi yok. Sabit örnekler yalnız demo seçeneğinde.
+- 45 test, yerel SQL, tür, lint ve derleme geçti. İlk tarayıcı denemesi düzenlenmeden önceki ürün adını bekledi. Güncel adla 320/360/768/1366 geçti. Uzak 11–13 bekliyor. Sırada Sprint 15 yerel geri yükleme ve pilot hazırlığı.
+
 ## 29 Aralık 2026 — Sprint 13 yerel maliyet
 - Sprint 12 GitHub 85b785b. Sipariş satırına bağlı plan ve gerçekleşen maliyetler belge üzerinden elle giriliyor. Örnek 1.852 TL, katkı 648 TL ve %25,92. 45 test, yerel PostgreSQL, tür, lint, derleme ve dört Edge genişliği geçti.
 - K08 değerleme ve gider dağıtımı pilotta netleşmeden otomatik maliyet üretilmiyor. Sprint 11–13 uzak geçişleri bekliyor. Sırada kayıtlı verilerden yönetim özeti.
