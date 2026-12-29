@@ -1,5 +1,9 @@
 # Güncel durum ve devir notları
 
+## 29 Aralık 2026 — Sprint 15 pilot hazırlığı
+- Sprint 14 GitHub d96f820. npm run test:restore iki geçici yerel veritabanında tam tablo karşılaştırması ve yetki tekrarıyla geçti. docs/PILOT.md saha görevleri hazır.
+- Sprint 15 açık. Depora-Dev Sprint 10 seviyesinde. Sıradaki işlem izin kapsamında 11–13 sürümlerini sırayla uzlaştırıp gerçek oturumlarda sınamak. Ardından paralel pilot, K08 ve izinli uzak geri yükleme provası. Canlı onayı yok.
+
 ## 29 Aralık 2026 — Sprint 14 yerel yönetim özeti
 - Sprint 13 GitHub 6897cb1. Firma sahibinde sekiz filtre, kayda bağlı anlık uyarılar ve liste geçişi. Açık sorunlar yenilemede tekrar üretilmez, çözülenler açık listeden düşer. Ayrı bildirim arşivi yok. Sabit örnekler yalnız demo seçeneğinde.
 - 45 test, yerel SQL, tür, lint ve derleme geçti. İlk tarayıcı denemesi düzenlenmeden önceki ürün adını bekledi. Güncel adla 320/360/768/1366 geçti. Uzak 11–13 bekliyor. Sırada Sprint 15 yerel geri yükleme ve pilot hazırlığı.

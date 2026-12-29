@@ -12,6 +12,7 @@
     "test": "node --test src/domain/reserve.test.ts src/domain/parties.test.ts src/domain/catalog.test.ts src/domain/bom.test.ts src/domain/inventory.test.ts src/domain/planning.test.ts src/domain/purchasing.test.ts src/domain/shipping.test.ts src/domain/cost.test.ts",
     "preview": "vite preview",
     "lint": "eslint src --max-warnings=0",
+    "test:restore": "node --test tests/restore.test.mjs",
     "test:db": "node --test tests/database.test.mjs"
   },
   "dependencies": {

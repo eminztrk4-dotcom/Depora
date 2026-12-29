@@ -1,0 +1,20 @@
+# Sprint 15 | Paralel pilot kontrol kaydı
+
+## Yerel kanıt
+
+app içinde npm run test:restore iki geçici PGlite örneği kullanır. İlkinde yapay firma, yetki ve sevkiyat senaryoları oluşturulur. Yedek alındıktan sonra kaynak müşteri adı değiştirilir. İkinci örnek yalnız yedekten açılır. auth ve public tabloları yedek anındaki satırlarla karşılaştırılır. Sipariş, satır, stok hareketi, parti, sevkiyat ve teslim kayıtlarının dolu olması şarttır. İki sahip, işçi ve anonim erişim yeniden sınanır. Yerel prova geçti. Gerçek Supabase yedeği, kimlik hizmeti ve harici dosyalar bu provanın dışında.
+
+## Saha kaydı
+
+Pilot işletme, sorumlu, tarih ve karşılaştırma dönemi henüz belirlenmedi. Mevcut işleyiş paralel devam eder. Buraya kişisel veri, anahtar veya gerçek yedek eklemeyin.
+
+| Görev | Karşılaştırılacak sonuç | Saha kanıtı |
+| --- | --- | --- |
+| Sahip iki sipariş girer | 10 serbest, 8+8 talep, 10 ayrılmış, 6 açık, 0 serbest. Tekrarda hareket sayısı sabit | Bekliyor |
+| Depo kısmi mal kabul eder | Fiziksel stok yalnız gelen kadar artar. Yoldaki bakiye ayrı kalır | Bekliyor |
+| İşçi görevi durdurup sürdürür | Duraklama hariç süre, sağlam, fire ve yeniden işleme ayrı. Başka görev ve maliyet görünmez | Bekliyor |
+| Depo iki sefer hazırlar | Eksik koli sevki engeller. 12 ve 4 ayrı teslim edilir. Tek stok çıkışı her sefer için doğrulanır | Bekliyor |
+| Sahip maliyeti karşılaştırır | Fiyat değişse de önceki rapor sabit. Değerleme, fire, gider payı ve rezervasyon önceliği K08 için kaydedilir | Bekliyor |
+| Yetkili geri yüklemeyi sınar | Ayrı izinli hedefe geri yükleme, satır ve miktar mutabakatı, oturumlar ve firma ayrımı. Süre ve son kurtarılabilen kayıt kaydedilir | Bekliyor |
+
+Her satırda beklenen ve görülen sonuç, sorumlu rol, tarih, sapma ve tekrar testi kaydedilir. Veri kaybı, firma sızıntısı veya çift harekette pilot işlemlerini durdurun. Mevcut işleyişten devam edin, etkilenen kayıtları koruyun ve mutabakat bitmeden tekrar aktarmayın. Canlıya geçiş ayrıca karar gerektirir.
