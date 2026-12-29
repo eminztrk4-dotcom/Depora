@@ -1,0 +1,30 @@
+.costs,.cost-panel {display:grid;gap:14px;min-width:0;overflow-wrap:anywhere}
+.costs {container-type:inline-size}
+.costs :is(h2,h3,p,dl,dd) {margin:0}
+.costs .cost-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px;min-inline-size:0;border:0;padding:0;margin:0 0 14px}
+.cost-panel {padding:16px;background:#f5f8fb;border:1px solid var(--line);border-radius:12px;container-type:inline-size}
+.costs label {display:block;min-width:0;font-weight:600;margin:0}
+.costs :is(input,select) {display:block;width:100%;min-width:0;margin:6px 0 0;min-height:44px;border:1px solid #afbdcb;border-radius:8px;background:white;padding:9px;font-weight:400;text-overflow:ellipsis}
+.costs input[readonly] {background:#edf1f6}
+.cost-material,.cost-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.cost-material {grid-template-columns:1.4fr .8fr 1fr auto}
+.costs button {min-height:44px}
+.cost-panel button {display:flex;align-items:center;justify-content:center;gap:6px;margin:0}
+.cost-panel dl {display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;color:#005e4a;background:#e2f6ef;border-radius:8px}
+.cost-panel dd {font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.costs .cost-warn,.costs p[role] {padding:10px 12px;border-radius:8px;background:#fff5da;color:#70430a}
+.costs p[role=alert] {background:#fff0e9;color:#982e18}
+.costs p[role=status] {background:#e2f6ef;color:#005e4a}
+.costs summary {cursor:pointer;min-height:44px;padding:12px 0;border-top:1px solid var(--line);font-weight:600}
+@container(max-width:740px) {
+  .costs .cost-pair {grid-template-columns:minmax(0,1fr)}
+  .costs :is(input,select) {font-size:16px}
+}
+@container(max-width:450px) {
+  .cost-material {grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .cost-material label:first-child {grid-column:1/-1}
+  .cost-material button {grid-column:1/-1}
+}
+@container(max-width:270px) {
+  .cost-material,.cost-fields {grid-template-columns:minmax(0,1fr)}
+}

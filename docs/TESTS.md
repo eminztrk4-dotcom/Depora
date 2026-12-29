@@ -83,3 +83,5 @@ Sprint 10 production_batches.sql ve planning.test.ts 20/16 başlangıç, 8/9 sı
 Sprint 11 worker_tasks.sql YT-02 ve UR-04 yetki, tekrar, duraklama ve miktar sınırlarını kapsar. planning.test.ts mola düşümünü, catalog.browser.mjs atama ve işçi bildirimini sınar.
 
 Sprint 12 yerel 12+4 teslim, iade ile yeniden açılma ve tekrar sevk denetimi geçti. Edge 320/360/768/1366 eksik koli engeli ve teslimat geçti.
+
+Sprint 13 cost.test.ts geçmiş fiyat, eksik gider ve sıfır satış kontrolleri, cost_reports.sql yetkiler ve Edge geçmiş rapor kontrolü geçti.

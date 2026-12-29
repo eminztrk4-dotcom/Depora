@@ -1,3 +1,4 @@
+import { createCostStore } from './costStore'
 import { lazy, Suspense, useMemo, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
@@ -19,6 +20,7 @@ import './style.css'
 import './welcome.css'
 
 const Dashboard = lazy(async () => ({ default: (await import('./Dashboard')).Dashboard }))
+const CostsView = lazy(async () => ({ default: (await import('./CostsView')).CostsView }))
 const ShippingView = lazy(async () => ({ default: (await import('./ShippingView')).ShippingView }))
 const TasksView = lazy(async () => ({ default: (await import('./TasksView')).TasksView }))
 const BatchesView = lazy(async () => ({ default: (await import('./BatchesView')).BatchesView }))
@@ -172,6 +174,7 @@ const icons = {
   'Üretim planı': Factory,
   'İş atamaları': ClipboardList,
   'Sevkiyat': Package,
+  'Maliyet': Package,
   'Rezervasyon örneği': PackageCheck
 }
 
@@ -262,10 +265,12 @@ function Pages({ firm, client, picker }: { firm: Company, client: SupabaseClient
       async deliver(...args) { return (await load()).deliver(...args) },
     }
   },[client,firm.id,orders,batches,stock])
+  const costs = useMemo(()=>firm.owner && orders ? createCostStore(client,firm.id,orders) : null,
+    [client,firm.id,firm.owner,orders])
   const demoOwner = !client && firm.owner
   const menu: (keyof typeof icons)[] = ['Genel bakış']
   menu.push(detail)
-  if (firm.owner) menu.push('Müşteri ve tedarikçi', 'Ürün ve varyantlar', 'Reçete ve rota', 'Stok hareketleri', 'Siparişler', 'Satın alma', 'Üretim planı', 'İş atamaları', 'Sevkiyat')
+  if (firm.owner) menu.push('Müşteri ve tedarikçi', 'Ürün ve varyantlar', 'Reçete ve rota', 'Stok hareketleri', 'Siparişler', 'Satın alma', 'Üretim planı', 'İş atamaları', 'Sevkiyat', 'Maliyet')
   if (demoOwner) menu.push('Rezervasyon örneği')
   return <div className="workspace">
     <aside className="rail">
@@ -290,7 +295,8 @@ function Pages({ firm, client, picker }: { firm: Company, client: SupabaseClient
           'Size atanan iş emirlerini görüntüleyebilir ve ilerlemenizi bildirebilirsiniz.' :
           'Bu firmada işçi olarak görevlerinizi görebilirsiniz. Şube ve depo listelerine erişiminiz yok.'}</p>
         <button onClick={() => setPage(detail)}>{firm.owner ? 'Depoları görüntüle' : 'Görevlerime git'} →</button>
-      </> : page === 'Sevkiyat' && shipping ? <Suspense fallback={<p>Sevkiyat yükleniyor…</p>}><ShippingView store={shipping} /></Suspense>
+      </> : page === 'Maliyet' && costs ? <Suspense fallback={<p>Maliyet yükleniyor…</p>}><CostsView key={firm.id} store={costs} /></Suspense>
+      : page === 'Sevkiyat' && shipping ? <Suspense fallback={<p>Sevkiyat yükleniyor…</p>}><ShippingView store={shipping} /></Suspense>
         : page === 'Üretim planı' && batches ? <Suspense fallback={<p>Üretim yükleniyor…</p>}><BatchesView store={batches} /></Suspense>
         : page === 'Satın alma' && purchases ? <Suspense fallback={<p>Alımlar yükleniyor…</p>}><PurchasesView store={purchases} /></Suspense>
         : page === 'Siparişler' && orders ? <Suspense fallback={<p>Siparişler yükleniyor…</p>}><OrdersView store={orders} /></Suspense>

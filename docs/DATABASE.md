@@ -53,3 +53,5 @@ Sprint 10 production_batches satış satırını, work_orders sabit rotanın ad�
 Sprint 11 work_orders atama ve süre durumunu, task_events atama ve çalışan bildirimlerini tutar. Sadece sağlam adet sonraki adıma aktarılır.
 
 Sprint 12 yerel şema, üretim kabulü ve sevkiyat kayıtlarını sipariş satırına bağlar. Teslim ikinci stok hareketi yaratmaz.
+
+Sprint 13 cost_reports sipariş satırına bağlı tarihli plan ve gerçekleşen girdilerini saklar. TL ve kuruş bazında satır yuvarlaması kullanılır.

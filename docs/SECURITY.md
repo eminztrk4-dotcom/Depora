@@ -51,3 +51,5 @@ Sprint 10 start_batch ve report_work aktif firma sahibini doğrular. batch: çı
 Sprint 11 işçi sadece kendi görevine list_tasks ve log_task üzerinden erişir. Personel listesi ve atama firma sahibine aittir. Bir çalışanın eşzamanlı iki etkin sayacı olamaz.
 
 Sprint 12 sevkiyat işlemleri firma sahibi denetimi ve firma kilidi kullanır. Uzak doğrulama bekliyor.
+
+Sprint 13 cost_reports yalnız aktif firma sahibine okuma ve ekleme izni verir. Zaman damgasını sunucu atar.

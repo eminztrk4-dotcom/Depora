@@ -1,5 +1,9 @@
 # Güncel durum ve devir notları
 
+## 29 Aralık 2026 — Sprint 13 yerel maliyet
+- Sprint 12 GitHub 85b785b. Sipariş satırına bağlı plan ve gerçekleşen maliyetler belge üzerinden elle giriliyor. Örnek 1.852 TL, katkı 648 TL ve %25,92. 45 test, yerel PostgreSQL, tür, lint, derleme ve dört Edge genişliği geçti.
+- K08 değerleme ve gider dağıtımı pilotta netleşmeden otomatik maliyet üretilmiyor. Sprint 11–13 uzak geçişleri bekliyor. Sırada kayıtlı verilerden yönetim özeti.
+
 ## 29 Aralık 2026 — Sprint 12 yerel sevkiyat
 - Sprint 11 GitHub 1a90201. Üretimden kabul, satıra bağlı koli ve sefer, sevkte stok çıkışı, teslim ve iade eklendi. 43 test, yerel PostgreSQL, tür, lint, derleme ve dört genişlikte Edge geçti.
 - 11 ve 12 uzak kurulum ve gerçek oturum doğrulaması bekliyor. Sırada Sprint 13 maliyet. K08 pilot kararı açık.
