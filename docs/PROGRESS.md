@@ -1,5 +1,9 @@
 # Güncel durum ve devir notları
 
+## 29 Aralık 2026 — Sprint 12 yerel sevkiyat
+- Sprint 11 GitHub 1a90201. Üretimden kabul, satıra bağlı koli ve sefer, sevkte stok çıkışı, teslim ve iade eklendi. 43 test, yerel PostgreSQL, tür, lint, derleme ve dört genişlikte Edge geçti.
+- 11 ve 12 uzak kurulum ve gerçek oturum doğrulaması bekliyor. Sırada Sprint 13 maliyet. K08 pilot kararı açık.
+
 ## 29 Aralık 2026 — Sprint 11 yerel işçi akışı
 - Sprint 10 uzak Git kaydı af74830. Aktif sahibin görev ataması ve işçinin kendi görevinde süre, sorun, sağlam, fire ve yeniden işleme bildirimi eklendi. SQL işlev sınırı ve TypeScript tür hataları düzeltildi. Yerel PostgreSQL, tür, lint, derleme ve Edge demo dört genişlik geçti. UR-04 8 parçadan 6 sağlam, 1 fire, 1 yeniden işleme. UR-05 denetimli saatle 120 dakikadan 30 dakika düşüldü. YT-02 yerel SQL başka görev ve yetkisiz erişim kontrolleri geçti.
 - Depora-Dev Sprint 10 seviyesinde. Sprint 11 uzak geçişi ve gerçek işçi oturumu ayrıca onay gerektiriyor. Sıradaki bağımsız adım Sprint 12 paket ve sevkiyat akışı.

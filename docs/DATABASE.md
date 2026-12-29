@@ -51,3 +51,5 @@ Sprint 09 purchase_orders tek malzeme ve isteğe bağlı satış satırı içeri
 Sprint 10 production_batches satış satırını, work_orders sabit rotanın adımlarını ve work_events kısmi başlangıç ve sağlam miktarları saklar. Satıra bağlı release ve partiye bağlı issue aynı işlemde yazılır.
 
 Sprint 11 work_orders atama ve süre durumunu, task_events atama ve çalışan bildirimlerini tutar. Sadece sağlam adet sonraki adıma aktarılır.
+
+Sprint 12 yerel şema, üretim kabulü ve sevkiyat kayıtlarını sipariş satırına bağlar. Teslim ikinci stok hareketi yaratmaz.

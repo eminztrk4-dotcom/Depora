@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { emailRedirect, passwordPreference, getRememberMe, setRememberMe, supabase } from './supabase'
 import { reserve } from './domain/reserve'
+import type { ShippingStore } from './shippingStore'
 import type { TaskStore } from './taskStore'
 import type { BatchStore } from './batchStore'
 import type { PurchaseStore } from './purchaseStore'
@@ -12,12 +13,13 @@ import type { StockStore } from './stockStore'
 import type { ProductionStore } from './productionStore'
 import { createCatalogStore } from './catalogStore'
 import { PartiesView, initialParties } from './PartiesView'
-import { Building2, ChevronDown, ClipboardList, LayoutDashboard, LogOut, Boxes, Factory, Truck, ShoppingCart, ArrowLeftRight, Workflow, PackageCheck, UserRound, Users, Warehouse } from 'lucide-react'
+import { Building2, ChevronDown, ClipboardList, LayoutDashboard, LogOut, Boxes, Package, Factory, Truck, ShoppingCart, ArrowLeftRight, Workflow, PackageCheck, UserRound, Users, Warehouse } from 'lucide-react'
 
 import './style.css'
 import './welcome.css'
 
 const Dashboard = lazy(async () => ({ default: (await import('./Dashboard')).Dashboard }))
+const ShippingView = lazy(async () => ({ default: (await import('./ShippingView')).ShippingView }))
 const TasksView = lazy(async () => ({ default: (await import('./TasksView')).TasksView }))
 const BatchesView = lazy(async () => ({ default: (await import('./BatchesView')).BatchesView }))
 const PurchasesView = lazy(async () => ({ default: (await import('./PurchasesView')).PurchasesView }))
@@ -169,6 +171,7 @@ const icons = {
   'Satın alma': Truck,
   'Üretim planı': Factory,
   'İş atamaları': ClipboardList,
+  'Sevkiyat': Package,
   'Rezervasyon örneği': PackageCheck
 }
 
@@ -246,10 +249,23 @@ function Pages({ firm, client, picker }: { firm: Company, client: SupabaseClient
       async log(...args) { return (await load()).log(...args) },
     }
   },[client,firm.id,firm.owner,batches,assignments])
+  const shipping = useMemo<ShippingStore|null>(() => {
+    if (!orders || !batches || !stock) return null
+    let current: Promise<ShippingStore> | undefined
+    const load = () => current ??= import('./shippingStore').then(m=>m.createShippingStore(client,firm.id,orders,batches,stock))
+    return {
+      demo:stock.demo,
+      async list() { return (await load()).list() },
+      async accept(...args) { return (await load()).accept(...args) },
+      async prepare(input) { return (await load()).prepare(input) },
+      async dispatch(...args) { return (await load()).dispatch(...args) },
+      async deliver(...args) { return (await load()).deliver(...args) },
+    }
+  },[client,firm.id,orders,batches,stock])
   const demoOwner = !client && firm.owner
   const menu: (keyof typeof icons)[] = ['Genel bakış']
   menu.push(detail)
-  if (firm.owner) menu.push('Müşteri ve tedarikçi', 'Ürün ve varyantlar', 'Reçete ve rota', 'Stok hareketleri', 'Siparişler', 'Satın alma', 'Üretim planı', 'İş atamaları')
+  if (firm.owner) menu.push('Müşteri ve tedarikçi', 'Ürün ve varyantlar', 'Reçete ve rota', 'Stok hareketleri', 'Siparişler', 'Satın alma', 'Üretim planı', 'İş atamaları', 'Sevkiyat')
   if (demoOwner) menu.push('Rezervasyon örneği')
   return <div className="workspace">
     <aside className="rail">
@@ -274,7 +290,8 @@ function Pages({ firm, client, picker }: { firm: Company, client: SupabaseClient
           'Size atanan iş emirlerini görüntüleyebilir ve ilerlemenizi bildirebilirsiniz.' :
           'Bu firmada işçi olarak görevlerinizi görebilirsiniz. Şube ve depo listelerine erişiminiz yok.'}</p>
         <button onClick={() => setPage(detail)}>{firm.owner ? 'Depoları görüntüle' : 'Görevlerime git'} →</button>
-      </> : page === 'Üretim planı' && batches ? <Suspense fallback={<p>Üretim yükleniyor…</p>}><BatchesView store={batches} /></Suspense>
+      </> : page === 'Sevkiyat' && shipping ? <Suspense fallback={<p>Sevkiyat yükleniyor…</p>}><ShippingView store={shipping} /></Suspense>
+        : page === 'Üretim planı' && batches ? <Suspense fallback={<p>Üretim yükleniyor…</p>}><BatchesView store={batches} /></Suspense>
         : page === 'Satın alma' && purchases ? <Suspense fallback={<p>Alımlar yükleniyor…</p>}><PurchasesView store={purchases} /></Suspense>
         : page === 'Siparişler' && orders ? <Suspense fallback={<p>Siparişler yükleniyor…</p>}><OrdersView store={orders} /></Suspense>
         : page === 'Stok hareketleri' && stock ? <Suspense fallback={<p>Stok yükleniyor…</p>}><StockView store={stock} /></Suspense>

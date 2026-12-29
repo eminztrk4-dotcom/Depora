@@ -81,3 +81,5 @@ Sprint 09 purchasing.sql ve purchasing.test.ts 10 birimden 6 kabul, 4 açık, ge
 Sprint 10 production_batches.sql ve planning.test.ts 20/16 başlangıç, 8/9 sınırı, çift istek, yetki ve stok mutabakatını sınar. Edge testi ikinci adım başlangıcını da kapsar.
 
 Sprint 11 worker_tasks.sql YT-02 ve UR-04 yetki, tekrar, duraklama ve miktar sınırlarını kapsar. planning.test.ts mola düşümünü, catalog.browser.mjs atama ve işçi bildirimini sınar.
+
+Sprint 12 yerel 12+4 teslim, iade ile yeniden açılma ve tekrar sevk denetimi geçti. Edge 320/360/768/1366 eksik koli engeli ve teslimat geçti.
