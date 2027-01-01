@@ -1,5 +1,9 @@
 # Güncel durum ve devir notları
 
+## 29 Aralık 2026 — Sprint 15 uygulama yedeği doğrulandı
+- Depora-Dev tek sorgu ile okundu. Ayrı bellekte geri yükleme ve erişim testi geçti. 12 sürüm, 22 tablo, 4 uygulama satırı ve 2 kullanıcı kimliği eşleşti. Tüm public tablolarında RLS açık, anonim rolün doğrudan tablo izni yok. 45 test, yerel SQL ve yapay işlem verisiyle kurtarma geçti.
+- Tam Supabase hizmet yedeği ve kalıcı yedek saklama doğrulanmadı. Gerçek pilotta işlem mutabakatı, K08 ve yetkili kurtarma hedefi açık. Ayrıntılar docs/PILOT.md içinde.
+
 ## 29 Aralık 2026 — Sprint 15 Depora-Dev provası
 - Sprint 11–13 kuruldu. 12 sürümün içerikleri eşleşti. Uzak SQL ve gerçek erişim kontrolleri, yerel veritabanı ve geri yükleme testi geçti. Geçici kayıtlar temizlendi.
 - Sırada pilot işletme ile paralel çalışma, K08 ve ayrı izinli uzak geri yükleme provası. Saha doğrulaması açık.

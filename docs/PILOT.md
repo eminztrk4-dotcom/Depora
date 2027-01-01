@@ -23,3 +23,11 @@ Her satırda beklenen ve görülen sonuç, sorumlu rol, tarih, sapma ve tekrar t
 Sahip, işçi, pasif üye ve diğer firma sahibi ile gerçek oturumlar açıldı. Altı anonim istek reddedildi. İşçi yalnız atanan görevi gördü. Duraklama ve devam geçti, tekrar bildirimi miktarı artırmadı. Başlamayan adımda sağlam bildirimi reddedildi. Başlatılınca tekrar kabul tek kayıt üretti.
 
 16 hazır ürün için iki eşzamanlı 12 talebinden biri kabul edildi. Eksik koli engellendi. 12 ve 4 tesliminde iki stok çıkışı doğrulandı. Yeni oturumda teslim ve maliyet geçmişi korundu. Yetkisiz maliyet erişimi engellendi. Temizlik sonrası test kullanıcıları, oturumları, firmaları ve işlem kayıtları sıfır. Saha ve uzak yedek provası bekliyor.
+
+## Depora-Dev uygulama yedeği | 29 Aralık 2026
+
+Kaynakta yalnız okuma yapıldı. supabase/tests/export_application.sql tek sorguda uygulama tablolarını, kullanıcı kimliklerini ve sürüm özetlerini alır. Yetkili, güvenli bir kanaldan yalnız backup alanının UTF-8 JSON değerini tek satır Base64 olarak app içinde node tests/restore-dev.mjs standart girdisine iletir. Base64 gizlilik sağlamaz. Çıktıyı Git, komut geçmişi ve test günlüklerine koymayın.
+
+İlk yerel oturumda Windows giriş akışını engelledi. İzinli çalıştırmada sürüm içerikleri kontrol edildi, veriler geçici PGlite örneğine alındı ve bellek yedeği ikinci bağımsız örneğe geri yüklendi. 22 tablo ve tüm satır değerleri eşleşti. Firma, şube, depo ve üyelik birer satırdı. İki kullanıcı kimliği ve ilişkisiz bir kimlik için firma, şube ve depo görünürlüğü doğrulandı. Kaynakta işlem verisi bulunmadığından sipariş ve sevkiyat kanıtı ayrı yapay veri testine aittir.
+
+Prova kalıcı yedek oluşturmaz. Supabase Auth hizmetinin parolaları ve oturumları kapsam dışıdır. Storage boştu. İşletme verisi almadan önce kalıcı yedek politikası, erişim sorumlusu, hedef kurtarma süresi ve kabul edilebilir veri kaybı belirlenmeli. Yönetilen hizmetin ayrı hedefe tam kurtarılması ve gerçek giriş kontrolü açık.
