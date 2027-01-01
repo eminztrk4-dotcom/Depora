@@ -50,3 +50,10 @@
 @media(max-width:1150px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1000px){.d-grid{grid-template-columns:minmax(0,1fr)}.d-row.d-labels{display:none}.dash button.d-row{grid-template-columns:1fr auto}.d-row svg{display:none}.d-row strong{grid-row:1;grid-column:1}.d-row b{grid-column:2;grid-row:1;text-align:right}.d-chip{grid-column:1/-1}}
 @media(max-width:540px){.dash{gap:14px}.dash .metric{display:grid;padding:12px;gap:6px;font-size:12px}.metric>span{min-width:32px;width:32px;height:32px}.metrics{gap:8px}.d-chart em{font-size:9px}.dash .d-box:not(.d-list){padding:14px}.d-head>span{font-size:12px}}
+.overview > .d-box,.overview > .metrics .metric > div {min-width:0;overflow-wrap:anywhere}
+.overview > .d-box .d-item {display:grid;gap:6px;padding:14px 0;grid-template-columns:minmax(0,1fr)}
+.overview > .d-box .d-item:first-of-type {margin-top:12px}
+.overview > .d-box .d-item small {color:#52647a}
+.overview > .d-box .d-item button,.overview > button,.overview > .d-head button {min-height:44px;padding:8px 12px;border-radius:8px;color:#00634f;justify-self:start;max-width:100%}
+.overview > .d-box .d-item button {background:#e6f6f0}
+.overview .overview-warning {padding:12px 14px;background:#fff4dd;color:#714300;border-radius:10px;overflow-wrap:anywhere}

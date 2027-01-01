@@ -31,3 +31,29 @@ test('missing costs, zero sale, fractional quantities and invalid inputs',()=>{
   assert.throws(()=>calculate({...data,minutes:'-1'},'2500'))
   assert.throws(()=>calculate(data,'1.001'))
 })
+
+
+test('history continues after a capped page even with identical timestamps',async()=>{
+  const orders = {list:async()=>({orders:[]})} as unknown as OrderStore
+  const createdAt='2027-01-01T10:00:00Z'
+  const snapshot={plan:table(),actual:table(),sale:'2500'}
+  let page=0
+  const db={from(name:string){
+    assert.equal(name,'cost_reports')
+    let cursor=''
+    return {
+      select(){return this},
+      eq(key:string,value:string){assert.deepEqual([key,value],['organization_id','firm']);return this},
+      order(){return this},
+      or(expression:string){cursor=expression;return this},
+      limit(){
+        assert.ok(page<=2)
+        if(page) assert.equal(cursor,'created_at.lt.'+createdAt+',and(created_at.eq.'+createdAt+',id.gt.'+page+')')
+        page++
+        return {data:page<=2?[{id:String(page),lineId:'l',createdAt,snapshot}]:[],error:null}
+      }
+    }
+  }} as unknown as Parameters<typeof createCostStore>[0]
+  const {reports}=await createCostStore(db,'firm',orders).list()
+  assert.deepEqual(reports.map(r=>r.id),['1','2'])
+})

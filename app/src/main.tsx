@@ -227,6 +227,7 @@ function Pages({ firm, client, picker }: { firm: Company, client: SupabaseClient
       demo:stock.demo,
       async list() { return (await load()).list() },
       async create(input) { return (await load()).create(input) },
+      async allocate(...args) { return (await load()).allocate(...args) },
       async receive(...args) { return (await load()).receive(...args) },
     }
   }, [client,firm.id,store,stock,orders])

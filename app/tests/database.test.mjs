@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 const root = new URL('../../supabase/', import.meta.url)
 const sql = path => readFile(new URL(path, root), 'utf8')
 
-test('Local PostgreSQL: tenant access, parties, catalog, production versions, stock, sales orders, purchasing, production batches, worker tasks shipments and cost reports', async () => {
+test('Local PostgreSQL: tenant access, parties, catalog, production versions, stock, sales orders, purchasing, production batches, worker tasks, shipments, cost reports and material allocation', async () => {
   const db = new PGlite()
   try {
     // Minimal Auth contract for local tests. No external connection.
@@ -23,8 +23,14 @@ test('Local PostgreSQL: tenant access, parties, catalog, production versions, st
     for (const file of (await readdir(new URL('migrations/', root))).sort()) {
       if (file.endsWith('.sql')) await db.exec(await sql('migrations/' + file))
     }
-    for (const name of ['tenant_access', 'parties', 'catalog', 'catalog_details', 'production_versions', 'stock_events', 'sales_orders', 'purchasing', 'production_batches', 'worker_tasks', 'shipments', 'cost_reports']) {
-      await db.exec(await sql('tests/' + name + '.sql'))
+    for (const name of ['tenant_access', 'parties', 'catalog', 'catalog_details', 'production_versions', 'stock_events', 'sales_orders', 'purchasing', 'production_batches', 'worker_tasks', 'shipments', 'cost_reports', 'allocate_material']) {
+      const scenario = await sql('tests/' + name + '.sql')
+      await db.exec(scenario)
+      if (name === 'allocate_material') {
+        const boughtPart = scenario.replace("'Panels','raw'", "'Panels','semi'")
+        assert.notEqual(boughtPart,scenario)
+        await db.exec(boughtPart)
+      }
       assert.equal((await db.query('select count(*)::int n from auth.users')).rows[0].n, 0)
     }
   } finally {

@@ -57,3 +57,29 @@ it('separates inbound, late and physically received stock, retries without dupli
   assert.equal(await need(),undefined)
   assert.equal(receivePurchaseLine({id,variantId,ordered:0.3,received:0.1},0.2).remaining,0)
 })
+
+
+it('assigns later independent receipts once and protects open purchases', async ()=>{
+  const catalog = createCatalogStore(null,'demo')
+  const stock = createStockStore(null,'demo',catalog)
+  const cards = demoParties([{id:'c',code:'C',name:'Buyer',kind:'customer'},{id:'s',code:'S',name:'Seller',kind:'supplier'}])
+  const orders = createOrderStore(null,'demo',cards,stock,createProductionStore(null,'demo',catalog))
+  const buying = createPurchaseStore(null,'demo',cards,stock,orders)
+  await orders.approve({requestId:'a',customerId:'c',warehouseId:'main',address:'Test',dueDate:'2099-01-02',
+    lines:[{variantId:'var-atl-cev',quantity:10,unitPrice:35}]})
+  const variantId='var-mdf'
+  const need = async () => (await buying.list()).needs.find(n=>n.variantId===variantId)!
+  const {orderLineId} = await need()
+  await buying.create({requestId:'b',supplierId:'s',variantId,warehouseId:'main',quantity:4,unitPrice:5,
+    currency:'TRY',expectedDate:'2099-01-03',orderLineId})
+  await stock.post({requestId:'r',warehouseId:'main',variantId,quantity:10,kind:'receipt',reference:'later'})
+  assert.equal((await need()).free,6)
+  const reserve=(n:number,id:string)=>buying.allocate(orderLineId,variantId,n,id)
+  await assert.rejects(reserve(7,'too-many'))
+  const [one,two]=await Promise.all([reserve(6,'same'),reserve(6,'same')])
+  assert.equal(one,two)
+  await assert.rejects(reserve(1,'same'))
+  await assert.rejects(reserve(1,'again'))
+  assert.equal((await need()).shortage,4)
+  assert.deepEqual(balance((await stock.list()).events,'main',variantId),{physical:10,reserved:6,available:4})
+})

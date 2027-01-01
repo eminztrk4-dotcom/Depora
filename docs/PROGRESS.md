@@ -1,5 +1,10 @@
 # Güncel durum ve devir notları
 
+## 1 Ocak 2027 — Sprint 15 bütünleşik akış incelemesi
+- 01–06 katkısıyla serbest malzemeyi siparişe ayırma, yönetim uyarıları ve maliyet geçmişinde sayfalama düzeltildi. Depora-Dev 20270101210856 eşleşti.
+- 47 test, tür, lint, derleme, yerel SQL ve kurtarma geçti. Edge demo dört genişlikte tahsis ve filtreleri geçti. Uzak SQL iki senaryo ve 13 sürümlü uygulama yedeği geçti.
+- Sırada yeni tahsis için iki oturum yarış testi, saha mutabakatı, K08 ve tam hizmet kurtarma var. PILOT.md ve PILOT_GORUSME.md güncel.
+
 ## 29 Aralık 2026 — Sprint 15 uygulama yedeği doğrulandı
 - Depora-Dev tek sorgu ile okundu. Ayrı bellekte geri yükleme ve erişim testi geçti. 12 sürüm, 22 tablo, 4 uygulama satırı ve 2 kullanıcı kimliği eşleşti. Tüm public tablolarında RLS açık, anonim rolün doğrudan tablo izni yok. 45 test, yerel SQL ve yapay işlem verisiyle kurtarma geçti.
 - Tam Supabase hizmet yedeği ve kalıcı yedek saklama doğrulanmadı. Gerçek pilotta işlem mutabakatı, K08 ve yetkili kurtarma hedefi açık. Ayrıntılar docs/PILOT.md içinde.

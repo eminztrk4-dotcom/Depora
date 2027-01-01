@@ -112,6 +112,7 @@ function Desk({store,data,reload}:{store:PurchaseStore,data:PurchaseData,reload:
         <Plus size={16} aria-hidden="true"/>Bağımsız alım</button>}</div>
     {!data.needs.length ? <p>Açık malzeme ihtiyacı yok.</p> : data.needs.map(n => {
       const item = variants.get(n.variantId)
+      const area = 'allocate:'+n.orderLineId+':'+n.variantId
       return <article className="buy-card" key={n.orderLineId+n.variantId}>
         <div className="buy-head"><strong>{item?.name ?? n.variantId}</strong>
           <span>{warehouses.get(n.warehouseId)} · {item?.unit}</span></div>
@@ -124,6 +125,11 @@ function Desk({store,data,reload}:{store:PurchaseStore,data:PurchaseData,reload:
           <span>Alınacak <b>{amount.format(n.toBuy)}</b></span>
         </div>
         {n.late > 0 && <p className="buy-warn">Geç gelecek miktar teslim tarihine yetişmiyor. Bağlanabilecek yeni miktar {amount.format(limit(n))}.</p>}
+        {n.free > 0 && item?.eligible && <button disabled={!!pending}
+          onClick={()=>run(area,n.free,id=>store.allocate(n.orderLineId,n.variantId,n.free,id),
+            amount.format(n.free)+' '+item.unit+' siparişe ayrıldı. Fiziksel stok değişmedi.')}>
+          Serbest stoktan ayır · {amount.format(n.free)} {item.unit}</button>}
+        {error?.area===area && <p role="alert">{error.text}</p>}
         {n.toBuy > 0 && <button className="secondary" disabled={!limit(n) || !canCreate || !item?.eligible || !!pending}
           onClick={() => start(n)}>İhtiyaçtan alım</button>}
       </article>

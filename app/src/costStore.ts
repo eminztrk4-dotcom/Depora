@@ -22,11 +22,19 @@ export function createCostStore(client:SupabaseClient|null,org:string,orders:Ord
     async list() {
       const items = await lines()
       if (!client) return {lines:items,reports:structuredClone(local)}
-      const {data,error} = await client.from('cost_reports')
-        .select('id,lineId:line_id,snapshot,createdAt:created_at')
-        .eq('organization_id',org).order('created_at',{ascending:false})
-      if (error) throw Error('Maliyet geçmişi alınamadı.')
-      return {lines:items,reports:data as Report[]}
+      const reports:Report[] = []
+      for (;;) {
+        const last = reports.at(-1)
+        const query = client.from('cost_reports').select('id,lineId:line_id,snapshot,createdAt:created_at')
+          .eq('organization_id',org).order('created_at',{ascending:false}).order('id')
+        if (last) query.or('created_at.lt.'+last.createdAt+
+          ',and(created_at.eq.'+last.createdAt+',id.gt.'+last.id+')')
+        const {data,error} = await query.limit(500)
+        if (error) throw Error('Maliyet geçmişi alınamadı.')
+        if (!data.length) break
+        reports.push(...data as Report[])
+      }
+      return {lines:items,reports}
     },
     async save(lineId,input,id) {
       const snapshot = structuredClone(input)

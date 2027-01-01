@@ -22,6 +22,7 @@ export type PurchaseStore = {
   demo:boolean
   list():Promise<PurchaseData>
   create(input:PurchaseInput):Promise<string>
+  allocate(orderLineId:string,variantId:string,quantity:number,requestId:string):Promise<string>
   receive(purchaseId:string,quantity:number,requestId:string):Promise<string>
 }
 
@@ -45,7 +46,7 @@ export function purchaseNeeds(data:OrderData, purchases:Purchase[], today:string
         const key = warehouseId + ':' + variantId
         const available = remaining.get(key) ?? balance(data.events,warehouseId,variantId).available
         const net = Math.max(0,round(shortage-onTime))
-        const free = Math.min(available,net)
+        const free = Math.min(available,Math.max(0,round(net-late)))
         remaining.set(key,round(available-free))
         needs.push({orderLineId:line.id,variantId,warehouseId,customer,dueDate,shortage,onTime,late,free,toBuy:round(net-free)})
       }
@@ -117,6 +118,32 @@ export function createPurchaseStore(client:SupabaseClient|null, organizationId:s
       const id = crypto.randomUUID()
       demo.unshift({...input,id,createdAt:new Date().toISOString(),received:0})
       return id
+    },
+    async allocate(orderLineId,variantId,quantity,requestId) {
+      if (client) {
+        const {data,error} = await client.rpc('allocate_material',{p_organization_id:organizationId,
+          p_request_id:requestId,p_order_line_id:orderLineId,p_variant_id:variantId,p_quantity:quantity})
+        if (error) throw new Error('Malzeme ayrılamadı.')
+        return data
+      }
+      if (!stock.demoTransaction) throw new Error('Stok bağlantısı eksik.')
+      const data = await orders.list()
+      return stock.demoTransaction(events=>{
+        const prior = events.find(e=>e.requestId===requestId)
+        if (prior) {
+          if (prior.kind!=='reserve'||prior.orderLineId!==orderLineId||prior.variantId!==variantId||
+              prior.reservedDelta!==quantity) throw new Error('İstek içeriği değişti.')
+          return prior.id
+        }
+        validate(data.catalog,variantId,quantity)
+        const need = purchaseNeeds({...data,events},demo,'').find(n=>n.orderLineId===orderLineId&&n.variantId===variantId)
+        if (!need || quantity>need.free) throw new Error('Serbest stok veya açık ihtiyaç yetersiz.')
+        const id = crypto.randomUUID()
+        events.unshift({id,requestId,orderLineId,variantId,quantity,warehouseId:need.warehouseId,
+          reference:'order-line:'+orderLineId,kind:'reserve',physicalDelta:0,reservedDelta:quantity,
+          createdAt:new Date().toISOString()})
+        return id
+      })
     },
     async receive(purchaseId,quantity,requestId) {
       if (client) {
