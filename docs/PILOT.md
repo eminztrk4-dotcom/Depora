@@ -18,3 +18,8 @@ Pilot işletme, sorumlu, tarih ve karşılaştırma dönemi henüz belirlenmedi.
 | Yetkili geri yüklemeyi sınar | Ayrı izinli hedefe geri yükleme, satır ve miktar mutabakatı, oturumlar ve firma ayrımı. Süre ve son kurtarılabilen kayıt kaydedilir | Bekliyor |
 
 Her satırda beklenen ve görülen sonuç, sorumlu rol, tarih, sapma ve tekrar testi kaydedilir. Veri kaybı, firma sızıntısı veya çift harekette pilot işlemlerini durdurun. Mevcut işleyişten devam edin, etkilenen kayıtları koruyun ve mutabakat bitmeden tekrar aktarmayın. Canlıya geçiş ayrıca karar gerektirir.
+
+## Depora-Dev teknik provası
+Sahip, işçi, pasif üye ve diğer firma sahibi ile gerçek oturumlar açıldı. Altı anonim istek reddedildi. İşçi yalnız atanan görevi gördü. Duraklama ve devam geçti, tekrar bildirimi miktarı artırmadı. Başlamayan adımda sağlam bildirimi reddedildi. Başlatılınca tekrar kabul tek kayıt üretti.
+
+16 hazır ürün için iki eşzamanlı 12 talebinden biri kabul edildi. Eksik koli engellendi. 12 ve 4 tesliminde iki stok çıkışı doğrulandı. Yeni oturumda teslim ve maliyet geçmişi korundu. Yetkisiz maliyet erişimi engellendi. Temizlik sonrası test kullanıcıları, oturumları, firmaları ve işlem kayıtları sıfır. Saha ve uzak yedek provası bekliyor.

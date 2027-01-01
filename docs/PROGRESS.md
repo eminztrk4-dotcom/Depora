@@ -1,5 +1,9 @@
 # Güncel durum ve devir notları
 
+## 29 Aralık 2026 — Sprint 15 Depora-Dev provası
+- Sprint 11–13 kuruldu. 12 sürümün içerikleri eşleşti. Uzak SQL ve gerçek erişim kontrolleri, yerel veritabanı ve geri yükleme testi geçti. Geçici kayıtlar temizlendi.
+- Sırada pilot işletme ile paralel çalışma, K08 ve ayrı izinli uzak geri yükleme provası. Saha doğrulaması açık.
+
 ## 29 Aralık 2026 — Sprint 15 pilot hazırlığı
 - Sprint 14 GitHub d96f820. npm run test:restore iki geçici yerel veritabanında tam tablo karşılaştırması ve yetki tekrarıyla geçti. docs/PILOT.md saha görevleri hazır.
 - Sprint 15 açık. Depora-Dev Sprint 10 seviyesinde. Sıradaki işlem izin kapsamında 11–13 sürümlerini sırayla uzlaştırıp gerçek oturumlarda sınamak. Ardından paralel pilot, K08 ve izinli uzak geri yükleme provası. Canlı onayı yok.
