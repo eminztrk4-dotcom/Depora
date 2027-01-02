@@ -1,5 +1,9 @@
 # Güncel durum ve devir notları
 
+## Sprint 15 — İki oturumlu tahsis
+- Depora-Dev üzerinde iki geçici sahip iki 8 birimlik sipariş için sonradan gelen 10 birimi eşzamanlı istedi. İlk 8 geçti, ikinci 8 reddedildi, kalan 2 geçti. Tekrar hareket eklemedi. İki oturumda 10 fiziksel, 10 ayrılan, 0 serbest, 6 açık.
+- Temizlik bağlantı onayı zaman aşımına uğradı. Bu testin QA-RACE- önekli firması, 2 hesap, 2 oturum ve 25 bağlı kayıt kaldı. Temizlik sonrası sıfır sayımı gerekli. Sırada sipariş değişiklikleri.
+
 ## 1 Ocak 2027 — Sprint 15 bütünleşik akış incelemesi
 - 01–06 katkısıyla serbest malzemeyi siparişe ayırma, yönetim uyarıları ve maliyet geçmişinde sayfalama düzeltildi. Depora-Dev 20270101210856 eşleşti.
 - 47 test, tür, lint, derleme, yerel SQL ve kurtarma geçti. Edge demo dört genişlikte tahsis ve filtreleri geçti. Uzak SQL iki senaryo ve 13 sürümlü uygulama yedeği geçti.
