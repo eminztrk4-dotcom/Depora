@@ -26,6 +26,7 @@ const ShippingView = lazy(async () => ({ default: (await import('./ShippingView'
 const TasksView = lazy(async () => ({ default: (await import('./TasksView')).TasksView }))
 const BatchesView = lazy(async () => ({ default: (await import('./BatchesView')).BatchesView }))
 const PurchasesView = lazy(async () => ({ default: (await import('./PurchasesView')).PurchasesView }))
+const WarehouseView = lazy(()=>import('./WarehouseView'))
 const OrdersView = lazy(async () => ({ default: (await import('./OrdersView')).OrdersView }))
 const StockView = lazy(async () => ({ default: (await import('./StockView')).StockView }))
 const ProductionView = lazy(async () => ({ default: (await import('./ProductionView')).ProductionView }))
@@ -175,6 +176,8 @@ const icons = {
   'Üretim planı': Factory,
   'İş atamaları': ClipboardList,
   'Sevkiyat': Package,
+  'Depo erişimi': Warehouse,
+  'Depo miktarları': Warehouse,
   'Maliyet': Package,
   'Rezervasyon örneği': PackageCheck
 }
@@ -265,7 +268,9 @@ function Pages({ firm, client, picker }: { firm: Company, client: SupabaseClient
     [client,firm.id,firm.owner,orders])
   const demoOwner = !client && firm.owner
   const menu: (keyof typeof icons)[] = ['Genel bakış']
-  menu.push(detail)
+  const warehousePage = firm.owner?'Depo erişimi':'Depo miktarları'
+  const demoGrants = useMemo(()=>new Map<string,{warehouse_id:string,user_id:string}>(),[])
+  menu.push(detail,warehousePage)
   if (firm.owner) menu.push('Müşteri ve tedarikçi', 'Ürün ve varyantlar', 'Reçete ve rota', 'Stok hareketleri', 'Siparişler', 'Satın alma', 'Üretim planı', 'İş atamaları', 'Sevkiyat', 'Maliyet')
   if (demoOwner) menu.push('Rezervasyon örneği')
   return <div className="workspace">
@@ -291,7 +296,9 @@ function Pages({ firm, client, picker }: { firm: Company, client: SupabaseClient
           'Size atanan iş emirlerini görüntüleyebilir ve ilerlemenizi bildirebilirsiniz.' :
           'Bu firmada işçi olarak görevlerinizi görebilirsiniz. Şube ve depo listelerine erişiminiz yok.'}</p>
         <button onClick={() => setPage(detail)}>{firm.owner ? 'Depoları görüntüle' : 'Görevlerime git'} →</button>
-      </> : page === 'Maliyet' && costs ? <Suspense fallback={<p>Maliyet yükleniyor…</p>}><CostsView key={firm.id} store={costs} /></Suspense>
+      </> : page === warehousePage ? <Suspense fallback={<p>Depo yükleniyor…</p>}>
+        <WarehouseView key={firm.id} org={firm.id} owner={firm.owner} client={client} demo={demoGrants}/></Suspense>
+      : page === 'Maliyet' && costs ? <Suspense fallback={<p>Maliyet yükleniyor…</p>}><CostsView key={firm.id} store={costs} /></Suspense>
       : page === 'Sevkiyat' && shipping ? <Suspense fallback={<p>Sevkiyat yükleniyor…</p>}><ShippingView store={shipping} /></Suspense>
         : page === 'Üretim planı' && batches ? <Suspense fallback={<p>Üretim yükleniyor…</p>}><BatchesView store={batches} /></Suspense>
         : page === 'Satın alma' && purchases ? <Suspense fallback={<p>Alımlar yükleniyor…</p>}><PurchasesView store={purchases} /></Suspense>

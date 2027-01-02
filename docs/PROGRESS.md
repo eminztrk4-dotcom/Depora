@@ -1,5 +1,9 @@
 # Güncel durum ve devir notları
 
+## 2 Ocak 2027 — Depo bazlı görüntüleme
+- eac2cbb tedarikçi geçmişi GitHub doğrulandı. Depora-Dev 20270102003901 ile eşleşti. İşletme sahibi aktif işçiye belirli depoların miktarlarını görüntüleme izni verebilir ve kaldırabilir. Başlangıçta izin yok. Fiyat, sayım yazma, transfer ve kabul yetkisi verilmez.
+- 48 yerel test, SQL, kurtarma, tür, lint, derleme ve Edge dört genişlik geçti. Uzak geri alınan SQL yetki ve transfer kontrolleri geçti. Büyük girdi otomatik inceleme sınırına takılınca QA-RACE verisi hariç uygulama yedeği ayrı bellekte doğrulandı. 15 sürüm, 23 tablo, 2 kimlik ve 4 satır. Tam hizmet kurtarması ve işletme pilotu açık.
+
 ## 2 Ocak 2027 — Malzeme bazında tedarikçi seçimi
 - 970d8c0 sipariş değişiklikleri GitHub doğrulandı. Aktif tedarikçiler geçmiş malzeme alımlarına göre gruplandı. Termin medyanı beklenen tarihlerden hesaplanır, fiili süre değildir. Demo revizyon tekrarı alan sırasından bağımsız ve bırakma gerekçesi kayıtlı.
 - Yerel kontroller ve Edge dört genişlikte geçmişi olan ve olmayan malzeme seçimi geçti. Sırada depo bazlı salt okuma yetkisi.

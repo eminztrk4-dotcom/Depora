@@ -48,7 +48,7 @@ async function verify(backup) {
     }
     const names = (await db.query("select tablename from pg_tables where schemaname='public' order by tablename")).rows.map(r=>r.tablename)
     assert.deepEqual(names,backup.tables)
-    const tables = ['auth.users',...["organizations","branches","warehouses","memberships","parties","products","variants","kit_components","production_versions","orders","order_lines","stock_events","purchase_orders","purchase_receipts","production_batches","work_orders","work_events","task_events","finished_receipts","shipments","delivery_events","cost_reports"].map(t=>'public.'+t)]
+    const tables = ['auth.users',...["organizations","branches","warehouses","memberships","warehouse_access","parties","products","variants","kit_components","production_versions","orders","order_lines","stock_events","purchase_orders","purchase_receipts","production_batches","work_orders","work_events","task_events","finished_receipts","shipments","delivery_events","cost_reports"].map(t=>'public.'+t)]
     assert.deepEqual([...tables].sort(),Object.keys(backup.data).sort())
     for(const table of tables) {
       const rows = backup.data[table]

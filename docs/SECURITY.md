@@ -53,3 +53,7 @@ Sprint 11 işçi sadece kendi görevine list_tasks ve log_task üzerinden erişi
 Sprint 12 sevkiyat işlemleri firma sahibi denetimi ve firma kilidi kullanır. Uzak doğrulama bekliyor.
 
 Sprint 13 cost_reports yalnız aktif firma sahibine okuma ve ekleme izni verir. Zaman damgasını sunucu atar.
+
+
+## Depo miktarı görüntüleme
+Yalnız firma sahibi aktif işçiye tek depo için okuma izni tanımlar. warehouse_access tablosuna doğrudan erişim kapalıdır. warehouse_balances yalnız hareketi olan varyantların kodunu, birimini ve miktarlarını döndürür. İzin kaldırıldığında sonraki sorgu reddedilen depoyu döndürmez. Önceden açık olan ekranı yenileyin. Üyeliği pasife almak görünümü kapatır, yeniden etkinleştirmeden önce eski izinleri kontrol edin. Fiyatlar ve stok yazma kapsam dışıdır.

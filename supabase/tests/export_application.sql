@@ -5,6 +5,7 @@ select jsonb_build_object('schema',(select jsonb_object_agg(version||'_'||name||
   'public.branches',(select coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)),'[]') from public.branches t),
   'public.warehouses',(select coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)),'[]') from public.warehouses t),
   'public.memberships',(select coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)),'[]') from public.memberships t),
+  'public.warehouse_access',(select coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)),'[]') from public.warehouse_access t),
   'public.parties',(select coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)),'[]') from public.parties t),
   'public.products',(select coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)),'[]') from public.products t),
   'public.variants',(select coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)),'[]') from public.variants t),
