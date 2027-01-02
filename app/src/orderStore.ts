@@ -10,11 +10,14 @@ export type OrderInput = {
   requestId:string, customerId:string, warehouseId:string, address:string, dueDate:string, lines:Item[]
 }
 export type OrderLine = Item & { id:string, started?:number, allocated:number, bomId?:string, routeId?:string }
-export type Order = Omit<OrderInput,'lines'> & { id:string, createdAt:string, lines:OrderLine[] }
+export type Order = Omit<OrderInput,'lines'> & { closedReason?:string, replacementId?:string, id:string, createdAt:string, lines:OrderLine[] }
 export type OrderData = Awaited<ReturnType<StockStore['list']>> & {
-  customers:Party[], versions:ProductionVersion[], orders:Order[]
+  archived?:Order[], customers:Party[], versions:ProductionVersion[], orders:Order[]
 }
-export type OrderStore = { demo:boolean, list():Promise<OrderData>, approve(input:OrderInput):Promise<string> }
+export type OrderStore = {
+  markLinked?(lineId:string):void
+  change(orderId:string,reason:string,requestId:string,replacement?:Pick<OrderInput,'address'|'dueDate'|'lines'>):Promise<string>
+  demo:boolean, list():Promise<OrderData>, approve(input:OrderInput):Promise<string> }
 
 const round = (n:number) => Math.round(n*1000)/1000
 // Reject a requirement the inventory ledger cannot represent instead of silently losing it.
@@ -155,7 +158,7 @@ export function createOrderStore(client:SupabaseClient|null, organizationId:stri
     const rows:Order[] = []
     for (;;) {
       const {data} = await client.from('orders').select(
-        'id,requestId:request_id,customerId:customer_id,warehouseId:warehouse_id,address,dueDate:due_date,createdAt:created_at,lines:order_lines(id,variantId:variant_id,quantity,unitPrice:unit_price,allocated,bomId:bom_id,routeId:route_id,batches:production_batches(quantity))'
+        'id,closedReason:closed_reason,replacementId:replacement_id,requestId:request_id,customerId:customer_id,warehouseId:warehouse_id,address,dueDate:due_date,createdAt:created_at,lines:order_lines(id,variantId:variant_id,quantity,unitPrice:unit_price,allocated,bomId:bom_id,routeId:route_id,batches:production_batches(quantity))'
       ).eq('organization_id',organizationId).order('created_at',{ascending:false}).order('id')
         .order('position',{referencedTable:'order_lines'}).range(rows.length,rows.length+499).throwOnError()
       for (const row of data) rows.push({...row,lines:row.lines.map(({batches,...line}) => ({
@@ -167,9 +170,56 @@ export function createOrderStore(client:SupabaseClient|null, organizationId:stri
   async function list():Promise<OrderData> {
     const orders = await history()
     const [rows,inventory,recipes] = await Promise.all([parties.list(),stock.list(),production.list()])
-    return {...inventory,customers:rows.filter(row => row.kind === 'customer'),versions:recipes.versions,orders}
+    return {...inventory,customers:rows.filter(row => row.kind === 'customer'),versions:recipes.versions,
+      orders:orders.filter(o=>!o.closedReason),archived:orders.filter(o=>o.closedReason)}
   }
-  return {demo:!client,list,async approve(input) {
+  const linked = new Set<string>()
+  const changes = new Map<string,{signature:string,id:string}>()
+  return {demo:!client,list,markLinked(id){linked.add(id)},
+    async change(orderId,reason,requestId,replacement) {
+      reason = reason.trim()
+      if (!reason || !requestId) throw Error('Gerekçe gerekli.')
+      if (client) {
+        const {data,error} = await client.rpc('change_sales_order',{p_organization_id:organizationId,
+          p_order_id:orderId,p_request_id:requestId,p_reason:reason,p_replacement:replacement??null})
+        if (error) throw Error('Sipariş değiştirilemedi. Bağlı işlemleri kontrol edin.')
+        return data
+      }
+      if (!stock.demoTransaction) throw Error('Stok bağlantısı eksik.')
+      const state = await list()
+      return stock.demoTransaction(events=>{
+        const signature = JSON.stringify([orderId,reason,replacement])
+        const prior = changes.get(requestId)
+        if (prior) {
+          if (prior.signature!==signature) throw Error('İstek içeriği değişti.')
+          return prior.id
+        }
+        const original = [...demo.values()].find(r=>r.order.id===orderId)?.order
+        if (!original || original.closedReason || original.lines.some(l=>linked.has(l.id)||demoStarted.get(l.id)))
+          throw Error('Sipariş kapalı veya bağlı işlem var.')
+        for (const line of original.lines) {
+          const rows = events.filter(e=>e.orderLineId===line.id)
+          for(const variantId of new Set(rows.map(e=>e.variantId))) {
+            const warehouseId = original.warehouseId
+            const quantity = balance(rows,warehouseId,variantId).reserved
+            if (quantity>0) events.unshift({id:crypto.randomUUID(),requestId:crypto.randomUUID(),
+              orderLineId:line.id,kind:'release',variantId,warehouseId,quantity,reference:'order-line:'+line.id,
+              physicalDelta:0,reservedDelta:-quantity,createdAt:new Date().toISOString()})
+          }
+        }
+        if (replacement) {
+          const input = {...replacement,customerId:original.customerId,warehouseId:original.warehouseId,requestId:crypto.randomUUID()}
+          const next = approveDemo(state,input,events)
+          demo.set(input.requestId,{input:JSON.stringify(input),order:next})
+          original.replacementId = next.id
+        }
+        original.closedReason = reason
+        const id = original.replacementId??original.id
+        changes.set(requestId,{signature,id})
+        return id
+      })
+    },
+    async approve(input) {
     if (client) {
       const {data,error} = await client.rpc('approve_sales_order',{
         p_organization_id:organizationId,p_request_id:input.requestId,p_customer_id:input.customerId,

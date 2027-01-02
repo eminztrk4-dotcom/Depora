@@ -137,6 +137,7 @@ export function createShippingStore(client:SupabaseClient|null,org:string,orders
         if (!line || !input.vehicle.trim() || input.quantity>line.available) throw new Error('Sevke uygun miktar yetersiz.')
         validatePackages(input.quantity,input.packages)
         const id = crypto.randomUUID()
+        orders.markLinked?.(input.lineId)
         shipments.unshift({...structuredClone(input),id,events:[],createdAt:new Date().toISOString()})
         return id
       })

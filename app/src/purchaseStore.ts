@@ -116,7 +116,8 @@ export function createPurchaseStore(client:SupabaseClient|null, organizationId:s
         if (!need || input.quantity > round(need.shortage-open)) throw new Error('Açık ihtiyaç aşılamaz.')
       }
       const id = crypto.randomUUID()
-      demo.unshift({...input,id,createdAt:new Date().toISOString(),received:0})
+      if (input.orderLineId) orders.markLinked?.(input.orderLineId)
+        demo.unshift({...input,id,createdAt:new Date().toISOString(),received:0})
       return id
     },
     async allocate(orderLineId,variantId,quantity,requestId) {

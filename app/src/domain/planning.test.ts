@@ -112,3 +112,29 @@ it('UR-04 and UR-05 separate work outcomes and exclude paused minutes',async()=>
   const [task]=(await worker.list()).tasks
   assert.deepEqual([task.minutes,task.good,task.scrap,task.rework,task.issue],[90,6,1,1,'Bant'])
 })
+
+
+it('rolls back invalid revisions and releases the revised reservation only once',async()=>{
+  const catalog=createCatalogStore(null,'demo')
+  const stock=createStockStore(null,'demo',catalog)
+  const cards=demoParties([{id:'c',code:'C',name:'Test',kind:'customer'}])
+  const store=createOrderStore(null,'demo',cards,stock,createProductionStore(null,'demo',catalog))
+  const variantId='var-atl-cev',warehouseId='main'
+  await stock.post({warehouseId,variantId,quantity:10,reference:'IN',kind:'receipt',requestId:'in'})
+  const replacement=(quantity:number)=>({address:'A',dueDate:'2030-01-01',lines:[{variantId,quantity,unitPrice:50}]})
+  const first=await store.approve({...replacement(8),requestId:'a',customerId:'c',warehouseId})
+  const reserved=async()=>(await stock.list()).events.reduce((n,e)=>n+e.reservedDelta,0)
+  await assert.rejects(store.change(first,'bad','bad',replacement(-1)))
+  assert.equal(await reserved(),8)
+  const next=await store.change(first,'reduce','b',replacement(3))
+  assert.equal(await store.change(first,'reduce','b',replacement(3)),next)
+  assert.equal(await reserved(),3)
+  await assert.rejects(store.change(first,'different','b'))
+  await store.change(next,'cancel','c')
+  await store.change(next,'cancel','c')
+  assert.equal(await reserved(),0)
+  const state=await store.list()
+  assert.equal(state.orders.length,0)
+  assert.equal(state.archived?.length,2)
+  assert.equal(state.archived?.find(o=>o.id===first)?.replacementId,next)
+})

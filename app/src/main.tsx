@@ -1,3 +1,4 @@
+import { createOrderStore } from './orderStore'
 import { createCostStore } from './costStore'
 import { lazy, Suspense, useMemo, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -211,13 +212,7 @@ function Pages({ firm, client, picker }: { firm: Company, client: SupabaseClient
   const demoStarted = useMemo(()=>new Map<string,number>(),[])
   const orders = useMemo<OrderStore | null>(() => {
     if (!store || !stock || !production) return null
-    let orders: Promise<OrderStore> | undefined
-    const load = () => orders ??= import('./orderStore').then(m => m.createOrderStore(client, firm.id, store, stock, production, demoStarted))
-    return {
-      demo: stock.demo,
-      async list() { return (await load()).list() },
-      async approve(input) { return (await load()).approve(input) },
-    }
+    return createOrderStore(client,firm.id,store,stock,production,demoStarted)
   }, [client, firm.id, production, stock, store, demoStarted])
   const purchases = useMemo<PurchaseStore | null>(() => {
     if (!store || !stock || !orders) return null

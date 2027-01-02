@@ -15,3 +15,13 @@
 .ord-material { display:flex; flex-wrap:wrap; gap:12px; border-top:1px solid #d9e3e8; padding-top:10px }
 .ord-material strong { margin-right:auto }
 @media(max-width:560px){ .orders button {width:100%} .ord-material strong {width:100%} .ord-bar {align-items:stretch} }
+.orders fieldset[hidden] {display:none}
+.ord-difference {min-width:0;display:grid;gap:10px;container-type:inline-size}
+.ord-compare {display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px;border-bottom:1px solid #d9e3e8;padding-bottom:10px}
+.ord-compare span {white-space:pre-wrap}
+.ord-difference .ord-warning {padding:12px;background:#fff4da;border-radius:8px}
+@container (max-width:480px) {
+  .ord-compare {grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px}
+  .ord-compare > :first-child {grid-column:1/-1}
+  .ord-compare > strong:first-child {display:none}
+}

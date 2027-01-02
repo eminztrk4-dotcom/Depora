@@ -1,5 +1,9 @@
 # Güncel durum ve devir notları
 
+## 2 Ocak 2027 — Sipariş iptali ve revizyon
+- 56c0ee5 tahsis yarışının uzak Git kaydı. İşlem görmemiş siparişler gerekçeyle iptal veya revize edilir. Rezervasyonlar serbest kalır. Revizyon güncel reçete ve rotayla yeni bağlı sipariş açar. Arşiv geçmişte görünür, aktif işlerden ayrıdır. Alım, parti, sevkiyat veya maliyet kaydında değişiklik engellenir.
+- Depora-Dev 20270102003424 içerik eşleşti, geri alınan SQL geçti. Yerelde 48 test, SQL, kurtarma, tür, lint, derleme ve 4 Edge genişliği geçti. Yeni akışın gerçek kullanıcı yarışı sınanmadı. QA-RACE temizliği açık. Sırada tedarikçi seçimi ve depo yetki sınırları.
+
 ## Sprint 15 — İki oturumlu tahsis
 - Depora-Dev üzerinde iki geçici sahip iki 8 birimlik sipariş için sonradan gelen 10 birimi eşzamanlı istedi. İlk 8 geçti, ikinci 8 reddedildi, kalan 2 geçti. Tekrar hareket eklemedi. İki oturumda 10 fiziksel, 10 ayrılan, 0 serbest, 6 açık.
 - Temizlik bağlantı onayı zaman aşımına uğradı. Bu testin QA-RACE- önekli firması, 2 hesap, 2 oturum ve 25 bağlı kayıt kaldı. Temizlik sonrası sıfır sayımı gerekli. Sırada sipariş değişiklikleri.

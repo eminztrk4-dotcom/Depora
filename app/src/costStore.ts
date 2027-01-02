@@ -43,6 +43,7 @@ export function createCostStore(client:SupabaseClient|null,org:string,orders:Ord
       if (!(await lines()).some(l=>l.id===lineId)) throw Error('Sipariş satırı bulunamadı.')
       if (!client) {
         if (local.some(r=>r.id===id)) throw Error('Bu rapor zaten kayıtlı.')
+        orders.markLinked?.(lineId)
         local.unshift({lineId,snapshot,id,createdAt:new Date().toISOString()})
         return
       }
