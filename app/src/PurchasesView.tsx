@@ -65,6 +65,7 @@ export function PurchasesView({store}:{store:PurchaseStore}) {
 function Desk({store,data,reload}:{store:PurchaseStore,data:PurchaseData,reload:(message:string)=>void}) {
   const directory = index(data)
   const {materials,active,variants,warehouses,suppliers,purchases} = directory
+  const [supplierId, supplier] = useState('')
   const [draft, setDraft] = useState<Need | 'independent'>('independent')
   const [pending, setPending] = useState('')
   const [error, fail] = useState<{area:string,text:string}>()
@@ -136,7 +137,7 @@ function Desk({store,data,reload}:{store:PurchaseStore,data:PurchaseData,reload:
     })}
     <div ref={form}>
       {canCreate ? <PurchaseForm key={need ? need.orderLineId+need.variantId : 'free'}
-        {...{directory,need,pending}} error={error?.area === 'create' ? error.text : ''}
+        {...{directory,need,pending,supplierId,supplier}} error={error?.area === 'create' ? error.text : ''}
         submit={body => run('create',body,id => store.create({...body,requestId:id}),'Alım kaydedildi. Mal kabulüne kadar stok değişmez.')} /> :
         <p role="status">Alım için aktif tedarikçi, depo ve aktif hammadde veya yarı mamul gereklidir.</p>}
     </div>
@@ -171,15 +172,29 @@ function Desk({store,data,reload}:{store:PurchaseStore,data:PurchaseData,reload:
   </>
 }
 
-function PurchaseForm({directory,need,submit,pending,error}:{
+function medianDays(history:Purchase[]) {
+  const days = history.map(duration).filter(n => Number.isFinite(n) && n >= 0).sort((a,b) => a-b)
+  if (!days.length) return null
+  const middle = Math.floor(days.length/2)
+  return days.length % 2 ? days[middle] : (days[middle-1]+days[middle])/2
+}
+
+function PurchaseForm({directory,need,submit,pending,error,supplierId,supplier}:{
+  supplierId:string,supplier:(id:string)=>void
   directory:Directory,need?:Need,submit:(body:Omit<PurchaseInput,'requestId'>)=>void,pending:string,error:string
 }) {
   const {warehouses,materials,active,variants,purchases} = directory
-  const [supplierId, supplier] = useState('')
   const [variantId, variant] = useState(need?.variantId ?? '')
   const [expectedDate, expected] = useState('')
   const unit = variants.get(variantId)?.unit ?? ''
-  const previous = purchases.find(p => p.supplierId === supplierId && p.variantId === variantId)
+  const matching = purchases.filter(p => p.variantId === variantId)
+  const known = new Set(matching.map(p => p.supplierId))
+  const prior = active.filter(s => known.has(s.id))
+  const others = active.filter(s => !known.has(s.id))
+  const history = matching.filter(p => p.supplierId === supplierId)
+  const previous = history[0]
+  const median = medianDays(history)
+  const option = (s:typeof active[number]) => <option key={s.id} value={s.id}>{s.name} · {s.code}</option>
   function save(e:FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const fields = new FormData(e.currentTarget)
@@ -193,7 +208,10 @@ function PurchaseForm({directory,need,submit,pending,error}:{
       <div className="buy-fields">
         <label>Tedarikçi<select required value={supplierId} onChange={e => supplier(e.target.value)}>
           <option value="" disabled>Tedarikçi seçin</option>
-          {active.map(s => <option key={s.id} value={s.id}>{s.name} · {s.code}</option>)}
+          {prior.length ? <>
+            <optgroup label="Bu malzemeden alım yapılanlar">{prior.map(option)}</optgroup>
+            {others.length > 0 && <optgroup label="Diğer aktif tedarikçiler">{others.map(option)}</optgroup>}
+          </> : active.map(option)}
         </select></label>
         <label>Depo<select name="warehouse" disabled={!!need} defaultValue={need?.warehouseId} required>
           {[...warehouses].map(([id,name]) => <option key={id} value={id}>{name}</option>)}
@@ -203,9 +221,13 @@ function PurchaseForm({directory,need,submit,pending,error}:{
           {materials.map(([id,v]) => <option key={id} value={id}>{v.name} ({v.unit})</option>)}
         </select></label>
       </div>
-      {supplierId && variantId && <p className="buy-price">{previous ?
-        'Son alış ' + money(previous) + ' / ' + unit + ' · ' + day(previous.createdAt) +
-        ' · Planlanan süre ' + duration(previous) + ' gün. Geçmiş fiyattır.' : 'Bu tedarikçi ve malzeme için geçmiş alış yok.'}</p>}
+      {supplierId && variantId && <div className="buy-price" role="status">
+        {previous ? <>
+          <strong>Son alış {money(previous)} / {unit} · {day(previous.createdAt)}</strong>
+          <span>Geçmiş beklenen termin medyanı · {median === null ? 'Veri yok' : amount.format(median) + ' gün'}</span>
+          <span>Alım ile beklenen teslim tarihi arasındaki planlanan süre. Gerçek teslim süresi ölçülmedi.</span>
+        </> : 'Bu tedarikçi ve malzeme için geçmiş alış yok.'}
+      </div>}
       <div className="buy-fields">
         <label>Miktar {unit && '('+unit+')'}<input type="number" name="quantity" required min={step(unit)} step={step(unit)}
           max={need && limit(need)} defaultValue={need && limit(need)} /></label>

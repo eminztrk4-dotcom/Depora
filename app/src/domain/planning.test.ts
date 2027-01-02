@@ -128,6 +128,8 @@ it('rolls back invalid revisions and releases the revised reservation only once'
   assert.equal(await reserved(),8)
   const next=await store.change(first,'reduce','b',replacement(3))
   assert.equal(await store.change(first,'reduce','b',replacement(3)),next)
+  assert.equal(await store.change(first,'reduce','b',{lines:replacement(3).lines,dueDate:'2030-01-01',address:'A'}),next)
+  assert.equal((await stock.list()).events.find(e=>e.kind==='release')?.reason,'reduce')
   assert.equal(await reserved(),3)
   await assert.rejects(store.change(first,'different','b'))
   await store.change(next,'cancel','c')

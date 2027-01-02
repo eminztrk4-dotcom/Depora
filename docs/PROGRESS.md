@@ -1,5 +1,9 @@
 # Güncel durum ve devir notları
 
+## 2 Ocak 2027 — Malzeme bazında tedarikçi seçimi
+- 970d8c0 sipariş değişiklikleri GitHub doğrulandı. Aktif tedarikçiler geçmiş malzeme alımlarına göre gruplandı. Termin medyanı beklenen tarihlerden hesaplanır, fiili süre değildir. Demo revizyon tekrarı alan sırasından bağımsız ve bırakma gerekçesi kayıtlı.
+- Yerel kontroller ve Edge dört genişlikte geçmişi olan ve olmayan malzeme seçimi geçti. Sırada depo bazlı salt okuma yetkisi.
+
 ## 2 Ocak 2027 — Sipariş iptali ve revizyon
 - 56c0ee5 tahsis yarışının uzak Git kaydı. İşlem görmemiş siparişler gerekçeyle iptal veya revize edilir. Rezervasyonlar serbest kalır. Revizyon güncel reçete ve rotayla yeni bağlı sipariş açar. Arşiv geçmişte görünür, aktif işlerden ayrıdır. Alım, parti, sevkiyat veya maliyet kaydında değişiklik engellenir.
 - Depora-Dev 20270102003424 içerik eşleşti, geri alınan SQL geçti. Yerelde 48 test, SQL, kurtarma, tür, lint, derleme ve 4 Edge genişliği geçti. Yeni akışın gerçek kullanıcı yarışı sınanmadı. QA-RACE temizliği açık. Sırada tedarikçi seçimi ve depo yetki sınırları.

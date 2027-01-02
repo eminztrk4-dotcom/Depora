@@ -188,7 +188,8 @@ export function createOrderStore(client:SupabaseClient|null, organizationId:stri
       if (!stock.demoTransaction) throw Error('Stok bağlantısı eksik.')
       const state = await list()
       return stock.demoTransaction(events=>{
-        const signature = JSON.stringify([orderId,reason,replacement])
+        const signature = JSON.stringify([orderId,reason,replacement && [replacement.address,
+          replacement.dueDate,replacement.lines.map(l=>[l.variantId,l.quantity,l.unitPrice])]])
         const prior = changes.get(requestId)
         if (prior) {
           if (prior.signature!==signature) throw Error('İstek içeriği değişti.')
@@ -203,7 +204,7 @@ export function createOrderStore(client:SupabaseClient|null, organizationId:stri
             const warehouseId = original.warehouseId
             const quantity = balance(rows,warehouseId,variantId).reserved
             if (quantity>0) events.unshift({id:crypto.randomUUID(),requestId:crypto.randomUUID(),
-              orderLineId:line.id,kind:'release',variantId,warehouseId,quantity,reference:'order-line:'+line.id,
+              orderLineId:line.id,kind:'release',variantId,warehouseId,quantity,reason,reference:'order-line:'+line.id,
               physicalDelta:0,reservedDelta:-quantity,createdAt:new Date().toISOString()})
           }
         }

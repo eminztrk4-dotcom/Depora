@@ -31,3 +31,5 @@
   .purchases :is(input,select) {font-size:16px}
   .buy-receive label,.purchases button {width:100%}
 }
+.buy-form .buy-price {display:grid;gap:4px;min-width:0;width:100%;overflow-wrap:anywhere}
+.buy-form .buy-price span:last-child {font-size:13px;color:#36584d}
